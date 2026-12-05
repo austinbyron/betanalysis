@@ -2,6 +2,8 @@ package trading
 
 import (
 	"fmt"
+	"math"
+	"sort"
 	"time"
 
 	"github.com/austinbyron/betanalysis/internal/analysis"
@@ -80,8 +82,14 @@ func (e *Engine) RunTradingCycle(sport string) error {
 	// The portfolio snapshot is only for stake sizing; all persisted changes
 	// go through an atomic delta so a concurrently-running settler can't be
 	// overwritten (the daemon fires both on the same tick every hour).
-	var delta types.PortfolioDelta
-	betsPlaced := 0
+	// Pass 1: collect every recommendation. Pass 2 places them best-EV
+	// first, so the per-cycle exposure cap (when set) keeps the strongest
+	// edges of a whole-week slate instead of whichever games list first.
+	type candidate struct {
+		game types.Game
+		bet  *types.Bet
+	}
+	var candidates []candidate
 	for _, game := range games {
 		// One bet per game per portfolio — cycles run every 30 minutes and
 		// must not re-bet games they already acted on.
@@ -107,6 +115,31 @@ func (e *Engine) RunTradingCycle(sport string) error {
 			}
 			continue
 		}
+		candidates = append(candidates, candidate{game: game, bet: bet})
+	}
+	sort.SliceStable(candidates, func(i, j int) bool {
+		if candidates[i].bet.ExpectedValue != candidates[j].bet.ExpectedValue {
+			return candidates[i].bet.ExpectedValue > candidates[j].bet.ExpectedValue
+		}
+		return candidates[i].game.CommenceTime.Before(candidates[j].game.CommenceTime)
+	})
+
+	// The cap is a fraction of the balance at cycle start; stakes size off
+	// the running balance exactly as before.
+	budget := math.Inf(1)
+	if e.config.MaxCycleExposure > 0 {
+		budget = portfolio.Balance * e.config.MaxCycleExposure
+	}
+
+	var delta types.PortfolioDelta
+	betsPlaced := 0
+	capped := 0
+	for _, cand := range candidates {
+		game, bet := cand.game, cand.bet
+		if budget < e.config.MinStake {
+			capped++
+			continue
+		}
 
 		// Size the stake with the same probability the EV was computed from.
 		// A stake below the minimum means the edge is marginal — skip the
@@ -120,6 +153,11 @@ func (e *Engine) RunTradingCycle(sport string) error {
 			log.Warn().Float64("balance", portfolio.Balance).Float64("stake", stake).Msg("Insufficient balance")
 			continue
 		}
+		// The bet that crosses the cap is trimmed to what is left; every
+		// lower-EV bet after it is skipped.
+		if stake > budget {
+			stake = math.Floor(budget*100) / 100
+		}
 
 		bet.PortfolioID = portfolio.ID
 		bet.Stake = stake
@@ -130,6 +168,7 @@ func (e *Engine) RunTradingCycle(sport string) error {
 			continue
 		}
 
+		budget -= stake
 		portfolio.Balance -= stake
 		delta.Balance -= stake
 		delta.TotalWagered += stake
@@ -147,6 +186,10 @@ func (e *Engine) RunTradingCycle(sport string) error {
 			Msg("Bet placed")
 
 		betsPlaced++
+	}
+	if capped > 0 {
+		log.Info().Int("skipped", capped).Float64("max_cycle_exposure", e.config.MaxCycleExposure).
+			Str("model", e.config.ModelName).Msg("Cycle exposure cap reached; lower-EV bets skipped")
 	}
 
 	if betsPlaced > 0 {

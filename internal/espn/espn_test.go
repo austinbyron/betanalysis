@@ -1,9 +1,11 @@
 package espn
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -270,5 +272,165 @@ func TestGameURLFailsOpen(t *testing.T) {
 	down.baseURL = "http://127.0.0.1:1" // nothing listening
 	if got := down.GameURL(testGame()); got != "" {
 		t.Errorf("fetch failure must yield no link, got %q", got)
+	}
+}
+
+const collegeFixture = `{
+  "events": [
+    {
+      "id": "401900001",
+      "date": "2026-11-22T00:00Z",
+      "status": {"type": {"name": "STATUS_FINAL"}},
+      "competitions": [{"competitors": [
+        {"homeAway": "home", "team": {"displayName": "San José State Spartans"}, "score": "31"},
+        {"homeAway": "away", "team": {"displayName": "UNLV Rebels"}, "score": "24"}
+      ]}]
+    },
+    {
+      "id": "401900002",
+      "date": "2026-11-22T01:00Z",
+      "status": {"type": {"name": "STATUS_FINAL"}},
+      "competitions": [{"competitors": [
+        {"homeAway": "home", "team": {"displayName": "Villanova Wildcats"}, "score": "70"},
+        {"homeAway": "away", "team": {"displayName": "Saint Joseph's Hawks"}, "score": "65"}
+      ]}]
+    },
+    {
+      "id": "401900003",
+      "date": "2026-11-22T02:00Z",
+      "status": {"type": {"name": "STATUS_FINAL"}},
+      "competitions": [{"competitors": [
+        {"homeAway": "home", "team": {"displayName": "Cal State Bakersfield Roadrunners"}, "score": "80"},
+        {"homeAway": "away", "team": {"displayName": "Cal State Northridge Matadors"}, "score": "77"}
+      ]}]
+    },
+    {
+      "id": "401900004",
+      "date": "2026-11-22T04:30Z",
+      "status": {"type": {"name": "STATUS_FINAL"}},
+      "competitions": [{"competitors": [
+        {"homeAway": "home", "team": {"displayName": "Hawai'i Rainbow Warriors"}, "score": "68"},
+        {"homeAway": "away", "team": {"displayName": "Seattle U Redhawks"}, "score": "71"}
+      ]}]
+    }
+  ]
+}`
+
+func collegeLinker(t *testing.T, paths *[]string) *Linker {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if paths != nil {
+			*paths = append(*paths, r.URL.RawQuery)
+		}
+		if r.URL.Query().Get("dates") != "20261121" {
+			fmt.Fprint(w, `{"events": []}`)
+			return
+		}
+		fmt.Fprint(w, collegeFixture)
+	}))
+	t.Cleanup(srv.Close)
+	l := NewLinker()
+	l.baseURL = srv.URL
+	return l
+}
+
+func TestMatchupResultsMatchesFeedSpellings(t *testing.T) {
+	l := collegeLinker(t, nil)
+	at := time.Date(2026, 11, 22, 0, 0, 0, 0, time.UTC) // 7 PM ET Nov 21
+	cases := []struct {
+		name       string
+		home, away string
+		wantHome   int
+		wantAway   int
+	}{
+		// The Odds API drops ESPN's accent
+		{"accent", "San Jose State Spartans", "UNLV Rebels", 31, 24},
+		// Neutral site listed the other way round: scores swap back
+		{"swapped", "Saint Joseph's Hawks", "Villanova Wildcats", 65, 70},
+		// Abbreviated city on one side, clean match on the other
+		{"nickname", "CSU Bakersfield Roadrunners", "CSU Northridge Matadors", 80, 77},
+	}
+	for _, c := range cases {
+		g := types.Game{ID: c.name, SportKey: "basketball_ncaab", HomeTeam: c.home, AwayTeam: c.away, CommenceTime: at}
+		rs, err := l.MatchupResults(g)
+		if err != nil || len(rs) != 1 {
+			t.Errorf("%s: results = %+v err = %v, want one", c.name, rs, err)
+			continue
+		}
+		if rs[0].HomeScore != c.wantHome || rs[0].AwayScore != c.wantAway || rs[0].Status != ResultFinal {
+			t.Errorf("%s: got %+v, want final %d-%d", c.name, rs[0], c.wantHome, c.wantAway)
+		}
+		if rs[0].EventID == "" {
+			t.Errorf("%s: missing event id", c.name)
+		}
+	}
+}
+
+func TestMatchupResultsLateNightUsesPreviousScoreboard(t *testing.T) {
+	var queries []string
+	l := collegeLinker(t, &queries)
+	// 04:30 UTC Nov 22 = 11:30 PM ET Nov 21: same ET date. 05:30 UTC
+	// (00:30 ET Nov 22) must fall back to Nov 21's scoreboard.
+	g := types.Game{SportKey: "basketball_ncaab", HomeTeam: "Hawaii Rainbow Warriors", AwayTeam: "Seattle Redhawks",
+		CommenceTime: time.Date(2026, 11, 22, 5, 30, 0, 0, time.UTC)}
+	rs, err := l.MatchupResults(g)
+	if err != nil || len(rs) != 1 || rs[0].HomeScore != 68 {
+		t.Fatalf("results = %+v err = %v, want Hawaii 68", rs, err)
+	}
+	for _, q := range queries {
+		if !strings.Contains(q, "groups=50") || !strings.Contains(q, "limit=500") {
+			t.Errorf("NCAAB scoreboard query %q must ask for all of Division I", q)
+		}
+	}
+}
+
+func TestMatchupResultsReportsFetchFailure(t *testing.T) {
+	down := NewLinker()
+	down.baseURL = "http://127.0.0.1:1"
+	if _, err := down.MatchupResults(testGame()); err == nil {
+		t.Error("unreachable scoreboard must return an error")
+	}
+
+	odd := testGame()
+	odd.SportKey = "cricket_ipl"
+	if _, err := down.MatchupResults(odd); !errors.Is(err, ErrUnsupportedSport) {
+		t.Errorf("unmapped sport err = %v, want ErrUnsupportedSport", err)
+	}
+
+	// Reachable but no such matchup: no results, no error
+	srv := resultsServer(t, nil)
+	defer srv.Close()
+	up := NewLinker()
+	up.baseURL = srv.URL
+	unknown := testGame()
+	unknown.HomeTeam, unknown.AwayTeam = "Springfield Isotopes", "Shelbyville Shelbyvillians"
+	rs, err := up.MatchupResults(unknown)
+	if err != nil || len(rs) != 0 {
+		t.Errorf("unmatched = %+v, %v; want none, nil", rs, err)
+	}
+}
+
+func TestMatchupResultsRefusesAmbiguousLooseMatch(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `{"events": [
+		  {"id": "1", "date": "2026-07-08T22:40Z", "status": {"type": {"name": "STATUS_FINAL"}},
+		   "competitions": [{"competitors": [
+		     {"homeAway": "home", "team": {"displayName": "Los Angeles Dodgers"}, "score": "1"},
+		     {"homeAway": "away", "team": {"displayName": "San Diego Padres"}, "score": "2"}]}]},
+		  {"id": "2", "date": "2026-07-08T22:40Z", "status": {"type": {"name": "STATUS_FINAL"}},
+		   "competitions": [{"competitors": [
+		     {"homeAway": "home", "team": {"displayName": "Los Angeles Angels"}, "score": "3"},
+		     {"homeAway": "away", "team": {"displayName": "San Diego Padres"}, "score": "4"}]}]}
+		]}`)
+	}))
+	defer srv.Close()
+	l := NewLinker()
+	l.baseURL = srv.URL
+	// A bare "Los Angeles" home fits both LA teams by prefix: neither is
+	// trusted.
+	g := testGame()
+	g.HomeTeam, g.AwayTeam = "Los Angeles", "San Diego Padres"
+	if rs, _ := l.MatchupResults(g); len(rs) != 0 {
+		t.Errorf("ambiguous match must yield nothing, got %+v", rs)
 	}
 }

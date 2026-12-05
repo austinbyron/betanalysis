@@ -555,3 +555,39 @@ func TestTradingCycleWinnerStrategyStakesFlat(t *testing.T) {
 		t.Errorf("bet = %+v, want home at flat 2%% of 1000", bet)
 	}
 }
+
+func TestTradingCycleSniperBetsOffMarketBook(t *testing.T) {
+	store := newFakeStore()
+	store.games = []types.Game{{ID: "g1", HomeTeam: "Home", AwayTeam: "Away", Status: "scheduled", CommenceTime: time.Now().Add(time.Hour)}}
+	now := time.Now().UTC()
+	line := func(book string, home, away float64) types.GameOdds {
+		return types.GameOdds{GameID: "g1", Bookmaker: book, MarketType: types.MarketMoneyline,
+			HomeOdds: f64(home), AwayOdds: f64(away), RetrievedAt: now}
+	}
+	// Four books agree on a coin flip; the fifth hangs 2.10 on the home side
+	store.odds["g1"] = []types.GameOdds{
+		line("a", 1.91, 1.91), line("b", 1.91, 1.91), line("c", 1.91, 1.91), line("d", 1.91, 1.91),
+		line("slow", 2.10, 1.80),
+	}
+
+	cfg := tradingConfig()
+	// No team model and no records: a market strategy trades from day one
+	selector := analysis.NewSelector(analysis.NewMarketEstimator(), "sniper", 0.7, cfg.MinOdds, cfg.MinExpectedValue).
+		WithSniperStrategy(analysis.DefaultMinBooks, analysis.DefaultSniperEdge, analysis.DefaultFreshWindow)
+	engine := NewEngine(store, selector, cfg)
+
+	if err := engine.RunTradingCycle("test"); err != nil {
+		t.Fatalf("RunTradingCycle: %v", err)
+	}
+	if len(store.bets) != 1 || len(store.previews) != 0 {
+		t.Fatalf("bets = %d previews = %d, want 1 bet and no warmup preview", len(store.bets), len(store.previews))
+	}
+	bet := store.bets[0]
+	if bet.Bookmaker != "slow" || bet.Selection != types.OutcomeHome || bet.ModelID != "sniper" {
+		t.Errorf("bet = %+v, want home at the slow book", bet)
+	}
+	want := analysis.KellyStake(0.5, 2.10, cfg.InitialBankroll, cfg.KellyFraction, cfg.MaxStakeFraction)
+	if bet.Stake != want {
+		t.Errorf("stake = %v, want Kelly %v", bet.Stake, want)
+	}
+}

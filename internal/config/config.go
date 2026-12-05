@@ -18,6 +18,7 @@ type Config struct {
 	Notify    NotifyConfig    `mapstructure:"notify"`
 	Consensus ConsensusConfig `mapstructure:"consensus"`
 	Books     BooksConfig     `mapstructure:"books"`
+	Scores    ScoresConfig    `mapstructure:"scores"`
 	SportKeys []string        `mapstructure:"sports"`
 }
 
@@ -54,6 +55,10 @@ type TradingConfig struct {
 	MinOdds          float64 `mapstructure:"min_odds"`
 	MinExpectedValue float64 `mapstructure:"min_expected_value"`
 	PortfolioID      string  `mapstructure:"portfolio_id"`
+	// MaxCycleExposure caps the new stake one contender may place in a
+	// single trading cycle, as a fraction of its balance at cycle start.
+	// Bets are placed highest-EV first so the cap keeps the best. 0 = off.
+	MaxCycleExposure float64 `mapstructure:"max_cycle_exposure"`
 	// ModelName is set programmatically per contender by the daemon — never
 	// from yaml. It names the bootstrap portfolio and log context.
 	ModelName string `mapstructure:"-"`
@@ -73,6 +78,12 @@ type AnalysisConfig struct {
 	// HomeFieldShift is the probability added to the home side by the
 	// home_field adjuster. 0 means the default (DefaultHomeFieldShift).
 	HomeFieldShift float64 `mapstructure:"home_field_shift"`
+	// RestShift is the probability the rest adjuster moves per back-to-back
+	// differential. 0 means the default (DefaultRestShift).
+	RestShift float64 `mapstructure:"rest_shift"`
+	// InjuryShift is the probability the injuries adjuster moves per full
+	// team share of missing minutes/points. 0 means DefaultInjuryShift.
+	InjuryShift float64 `mapstructure:"injury_shift"`
 }
 
 // Winner-strategy defaults, applied when a model leaves the override unset
@@ -80,6 +91,8 @@ const (
 	DefaultMinWinProb     = 0.55
 	DefaultStakeFraction  = 0.02
 	DefaultHomeFieldShift = 0.03
+	DefaultRestShift      = 0.03
+	DefaultInjuryShift    = 0.3
 )
 
 // ModelConfig defines one contender in the model race: an estimator plus its
@@ -93,7 +106,10 @@ type ModelConfig struct {
 	Sports       []string `mapstructure:"sports"`
 	// Strategy is the selection rule: "ev" (default) bets edge against the
 	// market, "winner" backs the likely winner whenever the blend clears
-	// MinWinProb, staked at StakeFraction of the bankroll.
+	// MinWinProb, staked at StakeFraction of the bankroll. "sniper" and
+	// "steam" are market strategies with no team model (model_type must be
+	// empty or "market"): sniper bets a book priced off the cross-book
+	// consensus, steam follows line movement since the opener.
 	Strategy      string   `mapstructure:"strategy"`
 	MinWinProb    *float64 `mapstructure:"min_win_prob"`
 	StakeFraction *float64 `mapstructure:"stake_fraction"`
@@ -102,8 +118,30 @@ type ModelConfig struct {
 	WarmupGames *int `mapstructure:"warmup_games"`
 	// MaxOdds skips EV bets priced above it — sparse-record models read
 	// big underdogs as edges (NCAAF elo/thompson lost almost all their money
-	// above 4.0). Unset means no cap.
+	// above 4.0). Unset means no cap, except the market strategies, which
+	// default to 4.0 (de-vig overstates longshots).
 	MaxOdds *float64 `mapstructure:"max_odds"`
+	// MinEdge (winner strategy) skips favorites whose EV at the offered
+	// price is below it — 0 means the blend must at least match the price.
+	// Live winner-elo was +9.7% ROI on such bets vs -10.3% on the rest.
+	// For the market strategies it is the EV floor against the cross-book
+	// consensus (sniper default 0.02, steam default 0).
+	MinEdge *float64 `mapstructure:"min_edge"`
+	// MinBooks (sniper, steam) is how many books must have a fresh
+	// moneyline before a consensus counts. Default 4.
+	MinBooks *int `mapstructure:"min_books"`
+	// MinMove (steam only) is the fair-probability shift since the opener
+	// that counts as a move. Default 0.02.
+	MinMove *float64 `mapstructure:"min_move"`
+	// FreshHours (sniper, steam) drops books whose newest snapshot is more
+	// than this many hours older than the newest of any book. Default 3.
+	FreshHours *float64 `mapstructure:"fresh_hours"`
+	// Paused keeps a contender on the leaderboard (pending bets still
+	// settle) but stops it placing bets and voting in consensus.
+	Paused bool `mapstructure:"paused"`
+	// MaxCycleExposure overrides trading.max_cycle_exposure for this
+	// contender (0 disables the cap for it).
+	MaxCycleExposure *float64 `mapstructure:"max_cycle_exposure"`
 }
 
 // Contenders returns the configured model race lineup. With no models list
@@ -138,11 +176,24 @@ type SchedulerConfig struct {
 	Timezone string `mapstructure:"timezone"`
 	// CollectCrons overrides the default per-sport collection schedule
 	// (sport key -> 5-field cron spec). Each collection call costs
-	// markets x regions credits, so this is the quota throttle.
+	// markets x regions credits, so this is the quota throttle. "off"
+	// disables Odds API collection for a sport that stays configured
+	// (off-season: its contenders stay on the leaderboard and dashboard
+	// filters) — omitting the entry instead falls back to the default
+	// every-15-minutes window schedule.
 	CollectCrons map[string]string `mapstructure:"collect_crons"`
-	// StatsCron overrides the scores/team-stats update schedule
-	// (1 credit per sport per run).
+	// StatsCron overrides the scores/team-stats update schedule. With
+	// scores.source odds_api each run costs 2 credits per sport; with espn
+	// it is free.
 	StatsCron string `mapstructure:"stats_cron"`
+}
+
+// CollectOff is the collect_crons value that disables a sport's collection
+const CollectOff = "off"
+
+// CollectDisabled reports whether a collect_crons spec turns collection off
+func CollectDisabled(spec string) bool {
+	return strings.EqualFold(strings.TrimSpace(spec), CollectOff)
 }
 
 type ServerConfig struct {
@@ -172,6 +223,40 @@ type BooksConfig struct {
 	Cron    string   `mapstructure:"cron"`    // 5-field spec, scheduler timezone
 	Sources []string `mapstructure:"sources"` // bovada, draftkings
 }
+
+// Score sources (scores.source)
+const (
+	// ScoresOddsAPI reads finals from The Odds API scores endpoint — 2
+	// credits per sport per run, and the only source that also stores
+	// games never collected with odds.
+	ScoresOddsAPI = "odds_api"
+	// ScoresESPN reads finals from ESPN's free scoreboard and matches them
+	// to stored games by team names and ET date. No credits.
+	ScoresESPN = "espn"
+)
+
+// ScoresConfig picks where final scores (team records, game status,
+// settlement) come from.
+type ScoresConfig struct {
+	Source string `mapstructure:"source"` // odds_api (default) or espn
+	// FallbackOddsAPI lets a sport whose ESPN scoreboard can't be read at
+	// all fall back to The Odds API for that run. Off by default: on the
+	// free tier a long ESPN outage would otherwise drain credits, and the
+	// ESPN path's 7-day lookback heals a missed run for free.
+	FallbackOddsAPI bool `mapstructure:"fallback_odds_api"`
+}
+
+// Validate rejects unknown score sources
+func (s ScoresConfig) Validate() error {
+	switch s.Source {
+	case "", ScoresOddsAPI, ScoresESPN:
+		return nil
+	}
+	return fmt.Errorf("scores.source %q: want %s or %s", s.Source, ScoresOddsAPI, ScoresESPN)
+}
+
+// UseESPN reports whether finals come from ESPN
+func (s ScoresConfig) UseESPN() bool { return s.Source == ScoresESPN }
 
 func Load() (*Config, error) {
 	v := viper.New()
@@ -218,6 +303,8 @@ func Load() (*Config, error) {
 	v.SetDefault("books.enabled", false)
 	v.SetDefault("books.cron", "5 * * * *")
 	v.SetDefault("books.sources", []string{"bovada", "draftkings"})
+	v.SetDefault("scores.source", ScoresOddsAPI)
+	v.SetDefault("scores.fallback_odds_api", false)
 
 	v.SetDefault("sports", []string{
 		"americanfootball_nfl",
@@ -258,6 +345,9 @@ func Load() (*Config, error) {
 	}
 
 	// Validate required fields
+	if err := cfg.Scores.Validate(); err != nil {
+		return nil, err
+	}
 	if cfg.OddsAPI.APIKey == "" {
 		return nil, fmt.Errorf("odds_api.api_key is required. Set via config.yaml or ODDS_API_KEY env var")
 	}

@@ -81,3 +81,30 @@ func TestConsensusStakeDefault(t *testing.T) {
 		t.Errorf("consensus.stake default = %v, want 5.0", cfg.Consensus.Stake)
 	}
 }
+
+func TestScoresConfigValidate(t *testing.T) {
+	for _, ok := range []string{"", ScoresOddsAPI, ScoresESPN} {
+		if err := (ScoresConfig{Source: ok}).Validate(); err != nil {
+			t.Errorf("%q: %v", ok, err)
+		}
+	}
+	if err := (ScoresConfig{Source: "espm"}).Validate(); err == nil {
+		t.Error("typo source should be rejected")
+	}
+	if (ScoresConfig{}).UseESPN() || !(ScoresConfig{Source: ScoresESPN}).UseESPN() {
+		t.Error("UseESPN: default must stay odds_api")
+	}
+}
+
+func TestCollectDisabled(t *testing.T) {
+	for _, spec := range []string{"off", "OFF", " off "} {
+		if !CollectDisabled(spec) {
+			t.Errorf("%q should disable collection", spec)
+		}
+	}
+	for _, spec := range []string{"", "0 11 * * *"} {
+		if CollectDisabled(spec) {
+			t.Errorf("%q must not disable collection", spec)
+		}
+	}
+}

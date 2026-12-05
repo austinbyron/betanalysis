@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/austinbyron/betanalysis/internal/analysis"
 	"github.com/austinbyron/betanalysis/internal/contenders"
 	"github.com/austinbyron/betanalysis/pkg/types"
 )
@@ -86,5 +87,39 @@ func TestBoardRowDeterministicPick(t *testing.T) {
 	}
 	if d1.Board[0].PickEV <= 0.05 {
 		t.Fatalf("EV %v must clear the 0.05 gate", d1.Board[0].PickEV)
+	}
+}
+
+func TestBoardRowForMarketStrategy(t *testing.T) {
+	store, lineup := matchupFixture()
+	// Four books agree on a coin flip; a fifth hangs 2.10 on the Padres
+	now := time.Now()
+	var board []types.GameOdds
+	for _, b := range []string{"a", "b", "c", "d"} {
+		board = append(board, types.GameOdds{GameID: "g1", Bookmaker: b, MarketType: types.MarketMoneyline,
+			HomeOdds: f64(1.91), AwayOdds: f64(1.91), RetrievedAt: now})
+	}
+	store.odds["g1"] = append(board, types.GameOdds{GameID: "g1", Bookmaker: "slow", MarketType: types.MarketMoneyline,
+		HomeOdds: f64(2.10), AwayOdds: f64(1.80), RetrievedAt: now})
+	lineup = append(lineup, contenders.Contender{
+		Name: "sniper", Portfolio: "sniper",
+		Selector: analysis.NewSelector(analysis.NewMarketEstimator(), "sniper", 0.7, 1.5, 0.05).
+			WithSniperStrategy(analysis.DefaultMinBooks, analysis.DefaultSniperEdge, analysis.DefaultFreshWindow),
+	})
+	srv := newTestServerWithLineupAndStats(t, store, lineup, recordStats{
+		"Padres": {30, 10}, "Dodgers": {10, 30},
+	})
+	game, _ := store.GetGameByID("g1")
+	d := srv.buildMatchup(*game)
+	if len(d.Board) != 2 {
+		t.Fatalf("board rows = %d, want 2", len(d.Board))
+	}
+	row := d.Board[1]
+	// The row shows the strategy's own pick, not an estimator blend
+	if row.Model != "sniper" || row.Pick != "Padres" || row.PickBook != "slow" || row.PickOdds != 2.10 {
+		t.Fatalf("sniper row = %+v, want Padres at slow 2.10", row)
+	}
+	if row.BlendHome != d.MarketProb || row.Confidence != 1 {
+		t.Errorf("market row should show the consensus at full confidence: %+v", row)
 	}
 }

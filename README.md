@@ -12,7 +12,9 @@ tracks results in a paper portfolio.
 - **Collection** stores games and append-only odds snapshots (line history is
   preserved for backtesting).
 - **Team records** are built from final scores in the `team_stats` table, so
-  everything the strategies learn survives restarts.
+  everything the strategies learn survives restarts. Finals come from The Odds
+  API scores endpoint by default, or from ESPN's free scoreboard with
+  `scores.source: espn` (see Notes).
 - **Estimators** (`thompson`, `epsilon_greedy`, `historical`) turn team
   records into win probabilities. The selector blends them with the de-vigged
   market probability (`analysis.market_weight`, default 0.7) before computing
@@ -22,11 +24,34 @@ tracks results in a paper portfolio.
   market blend — regressed FIP vs league average, ~0.07 win probability per
   run/9 of starter quality. Lookup failures pass through unadjusted, and
   backtests stay records-only (no historical pitcher store).
+- **Basketball adjusters** (opt-in per contender): `rest` penalizes the side
+  on the second night of a back-to-back (`analysis.rest_shift`, default 0.03
+  per back-to-back differential, from the stored schedule); `injuries` shifts
+  away from the side missing more of its rotation, from ESPN's public
+  injuries + season-stats JSON (importance = minutes/points share x games
+  played, `analysis.injury_shift` default 0.3; games within 36h only). Both
+  fail open.
 - **Staking** is fractional Kelly (default half-Kelly), capped at 5% of
   bankroll. If Kelly says the edge is too small for the minimum stake, the bet
-  is skipped.
+  is skipped. `trading.max_cycle_exposure` (per-model override allowed) caps
+  what one contender may newly stake per trading cycle as a fraction of its
+  balance; bets are placed highest-EV first, so the cap keeps the best.
+- **Market-weight calibration**: `fit-market-weight --contender NAME` replays
+  settled games (read-only DB session) and prints log loss / Brier of the
+  blended probability for market_weight 0.50..1.00, plus the best weight's
+  edge over the current one with a standard error.
 - **Backtesting** replays stored finished games chronologically using only
   pre-kickoff odds snapshots and the records known at the time — no lookahead.
+- **Closing line value**: once a game starts, every bet and consensus pick
+  is scored against the market's closing line — the median, across books,
+  of each book's de-vigged last pre-commence moneyline (books quoted within
+  12h of the freshest). `clv = odds * closing_fair_prob - 1`: positive means
+  the bet was +EV against where the market settled, a skill signal that
+  converges in weeks where win/loss needs months. `price_clv` compares with
+  the same book's close. The daemon captures it hourly; `betanalysis
+  clv-backfill` fills history (`--recompute` after a definition change).
+  Longshots (odds 4+) read optimistic: multiplicative de-vig overstates
+  their fair probability.
 - **Dashboard** (`server.port`, default 8090): portfolio tiles, live model
   recommendations with suggested Kelly stakes, open positions, results, and a
   bankroll curve. Served by the daemon; on the homelab it's
@@ -50,6 +75,7 @@ bin/betanalysis sim                # one paper trading cycle
 bin/betanalysis settle             # settle finished bets
 bin/betanalysis report             # portfolio status
 bin/betanalysis backtest --model historical --days 90
+bin/betanalysis fit-market-weight --contender elo-nfl
 ```
 
 The daemon (`./cmd/daemon`) runs everything on schedules: odds collection
@@ -70,8 +96,9 @@ setup is `sudo bash ~/betanalysis/bootstrap-pi.sh` on the Pi — installs
 PostgreSQL with its data directory on the SSD, creates the database, applies
 migrations, installs the systemd unit, adds the Caddy route for
 `betanalysis.homelab`, and scopes passwordless sudo for future deploys.
-`deploy/config.pi.yaml` is the free-tier trial config: MLB only,
-~11 API credits/day via `scheduler.collect_crons`.
+`deploy/config.pi.yaml` is the free-tier production config: NFL, NCAAF, NBA
+and NCAAB collected once per game day (MLB collection `off` for the winter),
+scores from ESPN — about 245 credits/month; its header has the math.
 
 ## Season priors
 
@@ -112,10 +139,38 @@ Reseeding upserts; the Elo model reads game scores and ignores priors.
   Odds API already collected, so intraday line movement doesn't need a paid
   tier. Both are unofficial endpoints and fail open when they change;
   `game_odds.source` records where each snapshot came from.
+- `scores.source: espn` reads finals from ESPN's free scoreboard instead of
+  the Odds API scores endpoint (2 credits per sport per run), matching ESPN
+  events to stored games by team names and Eastern date through the shared
+  `internal/teams` matcher (aliases, abbreviations, accents, neutral-site
+  home/away swaps). It looks back 7 days, so a missed run heals itself, and
+  claims each ESPN final once per matchup-day so a reissued Odds API event id
+  can't double-count. Unlike the Odds API path it can't store games that were
+  never collected with odds. `scores.fallback_odds_api: true` falls back to
+  the Odds API for a sport whose ESPN scoreboard can't be read at all.
+- `scheduler.collect_crons` accepts `off` to stop collecting an out-of-season
+  sport that stays in `sports:` — leaving the entry out instead falls back to
+  the default every-15-minutes schedule.
+- Basketball priors: ESPN names NBA/NCAAB seasons by the year they end in,
+  and those sports usually join mid-season, so auto-seeding adds the current
+  season's record so far on top of last season's regressed pseudo-games.
 - Each `analysis.models` entry can override `warmup_games` (short seasons)
   and pick `strategy: winner` — back the likely winner whenever the blend
   clears `min_win_prob`, flat-staked — instead of the default EV hunt. The
   Elo model seeds starting ratings from the same standings priors.
+- Two market strategies need no team model at all (leave `model_type` and
+  `adjusters` unset): `strategy: sniper` bets the single best price whose EV
+  against the cross-book consensus (median de-vigged moneyline of at least
+  `min_books` fresh books, default 4) reaches `min_edge` (default 0.02),
+  Kelly-staked; `strategy: steam` backs the side whose fair probability has
+  moved at least `min_move` (default 0.02) since each book's first stored
+  snapshot, at the best price whose EV against the latest consensus reaches
+  `min_edge` (default 0), staked flat at `stake_fraction`. Books whose
+  newest snapshot is more than `fresh_hours` (default 3) behind the newest
+  of any book are ignored, so an old stored row is never mistaken for a
+  stale live line. Both default `max_odds` to 4.0 and skip edges above 15%
+  as data errors. They work for any sport, never warm up, and
+  `backtest --contender NAME` replays them snapshot by snapshot.
 - While the warmup gate holds a model quiet, its would-be picks are recorded
   as preview bets and settled for score — the dashboard's "Warmup preview"
   shadow record answers whether the gate helped or hurt.
@@ -125,6 +180,7 @@ Reseeding upserts; the Elo model reads game scores and ignores priors.
 ```bash
 go test ./...
 go vet ./...
+go test -tags e2e ./internal/storage/   # SQL smoke against embedded Postgres
 ```
 
 Tests cover the betting math (Kelly, EV, devig), the estimators, the selector,

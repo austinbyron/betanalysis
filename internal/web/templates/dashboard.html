@@ -42,17 +42,21 @@
       <thead><tr>
         <th>Model</th><th class="num">Balance</th><th class="num">P/L</th>
         <th class="num">ROI</th><th class="num">Record</th><th class="num">Win rate</th><th class="num">Pending</th>
+        <th class="num" title="Average closing line value: bet EV at the closing fair (de-vigged median) line">Avg CLV</th>
+        <th class="num" title="Share of bets with positive CLV">Beat close</th>
       </tr></thead>
       <tbody>
       {{ range .Leaderboard }}
       <tr data-model="{{ .Name }}" data-sport="{{ .Sports }}" data-dim-only>
-        <td class="pick cell-wide">{{ .Name }}</td>
+        <td class="pick cell-wide">{{ .Name }}{{ if .Paused }} <span class="sport-tag">paused</span>{{ end }}</td>
         <td class="num" data-th="Balance">{{ money .Portfolio.Balance }}</td>
         <td class="num {{ if .ProfitPositive }}good{{ else }}bad{{ end }}" data-th="P/L">{{ signed .Portfolio.TotalProfitLoss }}</td>
         <td class="num" data-th="ROI">{{ pct .Portfolio.ROI }}</td>
         <td class="num" data-th="Record">{{ .Portfolio.BetsWon }}–{{ .Portfolio.BetsLost }}</td>
         <td class="num" data-th="Win rate">{{ pct .Portfolio.WinRate }}</td>
         <td class="num" data-th="Pending">{{ .Portfolio.ActiveBetsCount }} / {{ money .Portfolio.ActiveBetsValue }}</td>
+        <td class="num {{ if .CLV.Has }}{{ if .CLV.Positive }}good{{ else }}bad{{ end }}{{ end }}" data-th="Avg CLV">{{ if .CLV.Has }}{{ clv .CLV.Avg }}{{ else }}—{{ end }}</td>
+        <td class="num" data-th="Beat close">{{ if .CLV.Has }}{{ pct .CLV.Beat }} <span class="hint">n={{ .CLV.N }}</span>{{ else }}—{{ end }}</td>
       </tr>
       {{ end }}
       </tbody>
@@ -136,6 +140,7 @@
       <thead><tr>
         <th>Picks</th><th class="num">Record</th><th class="num">P/L</th>
         <th class="num">ROI</th><th class="num">Pending</th>
+        <th class="num" title="Average closing line value of first-seen best odds vs the closing fair line">Avg CLV</th>
       </tr></thead>
       <tbody>
       {{ range .ConsensusRecord.Lines }}
@@ -145,6 +150,7 @@
         <td class="num {{ if .ProfitPositive }}good{{ else }}bad{{ end }}" data-th="P/L">{{ if .HasSettled }}{{ signed .Profit }}{{ else }}—{{ end }}</td>
         <td class="num" data-th="ROI">{{ if .HasSettled }}{{ pct .ROI }}{{ else }}—{{ end }}</td>
         <td class="num" data-th="Pending">{{ .Pending }}</td>
+        <td class="num {{ if .CLV.Has }}{{ if .CLV.Positive }}good{{ else }}bad{{ end }}{{ end }}" data-th="Avg CLV">{{ if .CLV.Has }}{{ clv .CLV.Avg }} <span class="hint">{{ pct .CLV.Beat }} beat</span>{{ else }}—{{ end }}</td>
       </tr>
       {{ end }}
       </tbody>
@@ -264,7 +270,7 @@
     <table>
       <thead><tr>
         <th>Model</th><th>Game</th><th>Starts</th><th>Pick</th><th>Book</th>
-        <th class="num">Odds</th><th class="num">Stake</th><th class="num">To win</th><th class="num">Model prob</th>
+        <th class="num">Odds</th><th class="num">Stake</th><th class="num">To win</th><th class="num">Model prob</th><th class="num">CLV</th>
       </tr></thead>
       <tbody>
       {{ range .ActiveBets }}
@@ -278,6 +284,7 @@
         <td class="num" data-th="Stake">{{ money .Bet.Stake }}</td>
         <td class="num" data-th="To win">{{ money .Bet.PotentialWin }}</td>
         <td class="num" data-th="Model prob">{{ prob .Bet.Probability }}</td>
+        <td class="num {{ if .HasCLV }}{{ if ge .CLV 0.0 }}good{{ else }}bad{{ end }}{{ end }}" data-th="CLV">{{ if .HasCLV }}{{ clv .CLV }}{{ else }}—{{ end }}</td>
       </tr>
       {{ end }}
       </tbody>
@@ -295,7 +302,7 @@
     <table>
       <thead><tr>
         <th>Settled</th><th>Model</th><th>Game</th><th>Pick</th>
-        <th class="num">Odds</th><th class="num">Model prob</th><th class="num">Stake</th><th class="num">Profit</th><th>Result</th>
+        <th class="num">Odds</th><th class="num">Model prob</th><th class="num">CLV</th><th class="num">Stake</th><th class="num">Profit</th><th>Result</th>
       </tr></thead>
       <tbody>
       {{ range .SettledBets }}
@@ -306,6 +313,7 @@
         <td class="pick" data-th="Pick">{{ title .Bet.Selection }} ML</td>
         <td class="num" data-th="Odds">{{ odds .Bet.Odds }}</td>
         <td class="num" data-th="Model prob">{{ prob .Bet.Probability }}</td>
+        <td class="num {{ if .HasCLV }}{{ if ge .CLV 0.0 }}good{{ else }}bad{{ end }}{{ end }}" data-th="CLV">{{ if .HasCLV }}{{ clv .CLV }}{{ else }}—{{ end }}</td>
         <td class="num" data-th="Stake">{{ money .Bet.Stake }}</td>
         <td class="num {{ if .Void }}{{ else if .Won }}good{{ else }}bad{{ end }}" data-th="Profit">{{ signed .Bet.Profit }}</td>
         <td data-th="Result">{{ if .Void }}<span class="result-void">Void ↩</span>{{ else if .Won }}<span class="result-won">Won ✓</span>{{ else }}<span class="result-lost">Lost ✕</span>{{ end }}</td>

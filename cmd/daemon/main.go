@@ -9,6 +9,7 @@ import (
 
 	"github.com/austinbyron/betanalysis/internal/analysis"
 	"github.com/austinbyron/betanalysis/internal/api"
+	"github.com/austinbyron/betanalysis/internal/clv"
 	"github.com/austinbyron/betanalysis/internal/config"
 	"github.com/austinbyron/betanalysis/internal/consensus"
 	"github.com/austinbyron/betanalysis/internal/contenders"
@@ -67,16 +68,21 @@ func main() {
 	// survives restarts. Seeded market priors layer on top as pseudo-games.
 	teamService := analysis.NewTeamStatsService(db, client)
 	stats := analysis.WithPriors(teamService, db)
-	lineup, err := contenders.Build(cfg, stats, db)
+	lineup, err := contenders.Build(cfg, stats, db, contenders.WithOddsHistory(db))
 	if err != nil {
 		log.Fatal().Err(err).Msg("Failed to build model lineup")
 	}
 
 	engines := make([]contenderEngine, 0, len(lineup))
 	for _, c := range lineup {
+		if c.Paused {
+			log.Info().Str("model", c.Name).Msg("Contender paused — no trading engine")
+			continue
+		}
 		tradingCfg := cfg.Trading
 		tradingCfg.PortfolioID = c.Portfolio
 		tradingCfg.ModelName = c.Name
+		tradingCfg.MaxCycleExposure = c.MaxCycleExposure
 		engines = append(engines, contenderEngine{c: c, engine: trading.NewEngine(db, c.Selector, tradingCfg)})
 	}
 
@@ -173,6 +179,17 @@ func runSettlementCycles(ctx context.Context, db *storage.PostgresDB) {
 	ticker := time.NewTicker(1 * time.Hour)
 	defer ticker.Stop()
 
+	// Closing line value rides the hourly cycle: a game's close is final
+	// once it starts, so an hour's lag loses nothing. Run once at startup
+	// so a fresh deploy catches up without waiting.
+	capturer := clv.NewCapturer(db)
+	captureCLV := func() {
+		if _, err := capturer.Run(); err != nil {
+			log.Error().Err(err).Msg("CLV capture failed")
+		}
+	}
+	captureCLV()
+
 	for {
 		select {
 		case <-ctx.Done():
@@ -182,6 +199,7 @@ func runSettlementCycles(ctx context.Context, db *storage.PostgresDB) {
 			if err := settler.SettleBets(); err != nil {
 				log.Error().Err(err).Msg("Settlement cycle failed")
 			}
+			captureCLV()
 		}
 	}
 }

@@ -13,6 +13,14 @@ type GamesProvider interface {
 	FinishedGames(sportKey string) ([]types.Game, error)
 }
 
+// versionedGames is an optional GamesProvider extension for providers whose
+// history grows during a replay (backtests). Elo keys its rating cache on
+// the version instead of a wall-clock TTL, so each new result is folded in
+// immediately — a TTL cache would freeze a replay's ratings for 10 minutes.
+type versionedGames interface {
+	GamesVersion(sportKey string) int
+}
+
 // EloInitial is the rating assigned to a team with no game history
 const EloInitial = 1500.0
 
@@ -26,6 +34,7 @@ type eloRatings struct {
 	ratings   map[string]float64
 	gamesSeen map[string]int
 	builtAt   time.Time
+	version   int // versionedGames version the table was built at
 
 	// Seeded priors: a team's first appearance starts from its prior
 	// rating (see EloSeedRating) and its pseudo-games count toward warmup,
@@ -255,11 +264,20 @@ func (e *Elo) ratingsFor(sportKey string) *eloRatings {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 
-	if r, ok := e.cache[sportKey]; ok && time.Since(r.builtAt) < eloCacheTTL {
-		return r
+	vg, versioned := e.games.(versionedGames)
+	if r, ok := e.cache[sportKey]; ok {
+		if versioned && r.version == vg.GamesVersion(sportKey) {
+			return r
+		}
+		if !versioned && time.Since(r.builtAt) < eloCacheTTL {
+			return r
+		}
 	}
 
 	r := newEloRatings(sportKey, e.priors)
+	if versioned {
+		r.version = vg.GamesVersion(sportKey)
+	}
 
 	games, err := e.games.FinishedGames(sportKey)
 	if err != nil {

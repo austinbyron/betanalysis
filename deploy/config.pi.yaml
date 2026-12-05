@@ -1,9 +1,17 @@
-# Pi production config — free tier (500 credits/mo), three sports.
+# Pi production config — free tier (500 credits/mo), winter lineup.
 # Measured costs (x-requests-last, 2026-07-09): odds collect = 3 credits
 # per sport (3 markets x 1 region); scores with daysFrom = 2 credits.
-# Budget: MLB 2x3 + scores 1x(3 sports x 2) + NFL 3 days/wk x3 + NCAAF
-# 2 days/wk x3 ≈ 14.2/day ≈ 425/month. When MLB ends (~Nov 1), remove
-# baseball_mlb here to free ~8/day for NFL Saturday slates (weeks 13-18).
+# Scores now come from ESPN's free scoreboard (scores.source: espn), so
+# the only spend is odds collection. Monthly budget (30 days):
+#   NBA    1/day x 3            = 90
+#   NCAAB  1/day x 3            = 90
+#   NFL    Sun/Mon/Thu x 3      ≈ 39  (3/wk x 4.35)
+#   NCAAF  Fri/Sat x 3          ≈ 26  (bowls listed days ahead; books
+#                                      polls refresh lines hourly)
+#   MLB    collect off, scores ESPN = 0
+#   scores (ESPN)               = 0   (was 2/sport/night = ~180/mo)
+#   total                       ≈ 245/month, ~200 under the 450 ceiling;
+#   quota_floor stops collection if anything runs away.
 
 database:
   host: localhost
@@ -25,6 +33,10 @@ trading:
   kelly_fraction: 0.5
   min_odds: 1.5
   min_expected_value: 0.05
+  # Per-cycle risk cap (2026-12): one contender may newly stake at most 25%
+  # of its balance in a single trading cycle, best-EV bets first. NCAAF
+  # engines once put ~70% of bankroll on one whole-week slate.
+  max_cycle_exposure: 0.25
 
 analysis:
   model_type: thompson # legacy single-model key, ignored while models is set
@@ -84,28 +96,132 @@ analysis:
     # max_odds 4.0 (2026-10-03): the first month lost ~$1,285 on prices above
     # 4.0 and was slightly up below it — thin college records make every
     # big underdog look like value.
+    # paused 2026-12-04: the cap held two weeks, then both bled again
+    # (elo -$552, thompson -$717 all-time; -$400 combined in the last 30
+    # days). Kept on the leaderboard; no new bets, no consensus votes.
     - name: elo-ncaaf
       model_type: elo
       sports: [americanfootball_ncaaf]
       warmup_games: 6
       max_odds: 4.0
+      paused: true
+      # market_weight 1.0 (2026-12-04, fit-market-weight over 675 settled
+      # NCAAF games): log loss falls monotonically to the pure market line;
+      # 0.70 vs 1.00 is +0.0081/game worse (z 2.2; thompson z 2.9). The
+      # record models add no information over NCAAF closing lines.
+      market_weight: 1.0
     - name: thompson-ncaaf
       model_type: thompson
       sports: [americanfootball_ncaaf]
       warmup_games: 6
       max_odds: 4.0
+      paused: true
+      market_weight: 1.0 # see elo-ncaaf
     # Football favorites win ~2/3 of the time against the sharpest lines in
     # sports — the winner strategy fits football better than EV hunting.
+    # min_edge 0 (2026-12-04): only back favorites the blend rates at least
+    # as highly as the price. winner-ncaaf won 75% at avg odds 1.39 and still
+    # lost (-2.8% ROI) — it was paying the vig on fairly priced chalk.
     - name: winner-nfl
       model_type: elo
       strategy: winner
       sports: [americanfootball_nfl]
       warmup_games: 6
+      min_edge: 0
+    # market_weight 1.0 (same NCAAF fit as elo-ncaaf): the blend equals the
+    # de-vigged line, so with min_edge 0 this contender stops placing bets —
+    # an evidence-based pause. NFL/MLB weights stay 0.70: no fit there beat
+    # 0.70 by more than 2 SE (NFL n=177; MLB n=1042, mlb_pitcher unreplayable).
     - name: winner-ncaaf
       model_type: elo
       strategy: winner
       sports: [americanfootball_ncaaf]
       warmup_games: 6
+      min_edge: 0
+      market_weight: 1.0
+      paused: true # explicit: weight 1.0 + min_edge 0 can never fire
+    # Market strategies (2026-12-04): no team model, they trade the odds
+    # board itself — record-based models mostly echo the market and pay the
+    # vig. sniper bets a book priced >= 2% EV off the median of >= 4 fresh
+    # de-vigged books (Kelly-staked); it can only fire in the ~3h after an
+    # Odds API pull, when enough books are fresh. steam backs the side whose
+    # fair probability moved >= 2 points since each book's opener, at the
+    # best price not worse than the latest consensus (flat 2% stake);
+    # min_books 2 lets the hourly Bovada + DraftKings polls drive it between
+    # pulls. Both cap prices at 4.0 by default (de-vig overstates longshots).
+    # Replay of Jul-Dec 2026 lines: ~90 bets per strategy across all sports,
+    # ROI indistinguishable from zero (+-12-15% standard error) — these are
+    # priors-driven defaults on paper money, not a proven edge.
+    - name: sniper-nfl
+      strategy: sniper
+      sports: [americanfootball_nfl]
+    - name: steam-nfl
+      strategy: steam
+      sports: [americanfootball_nfl]
+      min_books: 2
+    - name: sniper-ncaaf
+      strategy: sniper
+      sports: [americanfootball_ncaaf]
+    - name: steam-ncaaf
+      strategy: steam
+      sports: [americanfootball_ncaaf]
+      min_books: 2
+    # Basketball races (palette slots 18-22, market 23-26), joined
+    # mid-season: priors auto-seed from last season's regressed standings
+    # PLUS this season's record so far (ESPN), so most teams clear warmup
+    # on day one.
+    # warmup_games 10: an 82-game (NBA) / ~31-game (NCAAB) season reaches
+    # it fast; it mainly gates teams whose prior didn't resolve by name.
+    # rest: back-to-backs from the stored schedule; injuries: ESPN injury
+    # report (NBA only — the NCAAB feed is empty).
+    - name: elo-nba
+      model_type: elo
+      adjusters: [rest, injuries, home_field]
+      sports: [basketball_nba]
+      warmup_games: 10
+    # home_field: record models are venue-blind (the MLB away-dog lean)
+    - name: thompson-nba
+      model_type: thompson
+      adjusters: [rest, injuries, home_field]
+      sports: [basketball_nba]
+      warmup_games: 10
+    - name: winner-nba
+      model_type: elo
+      adjusters: [rest, injuries, home_field]
+      strategy: winner
+      sports: [basketball_nba]
+      warmup_games: 10
+      min_edge: 0
+    # max_odds 4.0 from day one: thin college records made the NCAAF EV
+    # models chase longshots and lose ~16%.
+    - name: elo-ncaab
+      model_type: elo
+      adjusters: [rest, home_field]
+      sports: [basketball_ncaab]
+      warmup_games: 10
+      max_odds: 4.0
+    - name: winner-ncaab
+      model_type: elo
+      adjusters: [rest, home_field]
+      strategy: winner
+      sports: [basketball_ncaab]
+      warmup_games: 10
+      min_edge: 0
+    # Market strategies on basketball, same defaults as football
+    - name: sniper-nba
+      strategy: sniper
+      sports: [basketball_nba]
+    - name: steam-nba
+      strategy: steam
+      sports: [basketball_nba]
+      min_books: 2
+    - name: sniper-ncaab
+      strategy: sniper
+      sports: [basketball_ncaab]
+    - name: steam-ncaab
+      strategy: steam
+      sports: [basketball_ncaab]
+      min_books: 2
 
 # Direct sportsbook polling (free): Bovada + DraftKings lines attached to
 # games The Odds API already collected — fresh snapshots between the
@@ -119,26 +235,39 @@ scheduler:
   enabled: true
   timezone: America/New_York
   collect_crons:
-    # Two MLB snapshots: before the 1PM day-game slate and evening slate
-    baseball_mlb: "0 12,18 * * *"
-    # Football lines once per game-day morning (free-tier austerity —
-    # the mid-Aug tier decision may relax these)
+    # MLB season over: collection off, but baseball_mlb stays in sports so
+    # its contenders keep their dashboard filter. "off" matters — a sport
+    # with no entry falls back to the every-15-minutes default schedule.
+    # Spring: restore "0 12,18 * * *" (2 snapshots/day = 180 credits/mo).
+    baseball_mlb: "off"
+    # Football lines once per game-day morning (free-tier austerity)
     americanfootball_nfl: "0 10 * * 0,1,4"   # Sun, Mon, Thu
     americanfootball_ncaaf: "0 9 * * 5,6"    # Fri, Sat
-  # Scores once nightly before the 23:30 settle; daysFrom=3 catches
-  # everything, and each pull costs 2 credits x 3 sports
-  stats_cron: "15 23 * * *"
+    # Basketball once a day before tip-off; books polls add hourly lines
+    basketball_ncaab: "0 10 * * *"           # weekend tips start ~noon ET
+    basketball_nba: "0 11 * * *"
+  # Scores hourly: ESPN is free, and settlement (hourly) waits on games
+  # being marked finished. NEVER pair an hourly stats_cron with
+  # scores.source odds_api — that is 2 credits x sports x 24 a day.
+  stats_cron: "15 * * * *"
+
+# Final scores from ESPN's free scoreboard instead of the Odds API scores
+# endpoint. No Odds API fallback: a missed run heals on the next one
+# (7-day lookback), and the reconciler still settles stale bets via ESPN.
+scores:
+  source: espn
+  fallback_odds_api: false
 
 server:
   enabled: true
   port: 8090
 
 sports:
-  - baseball_mlb
+  - baseball_mlb # collection off for the winter, see collect_crons
   - americanfootball_nfl
   - americanfootball_ncaaf
-  # Winter candidates (each needs a collect_crons entry sized to the API
-  # tier): basketball_nba, basketball_ncaab
+  - basketball_nba
+  - basketball_ncaab
 
 notify:
   enabled: true

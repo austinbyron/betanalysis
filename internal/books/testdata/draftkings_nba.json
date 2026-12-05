@@ -1,0 +1,2268 @@
+{
+ "leagues": [
+  {
+   "id": "42648",
+   "name": "NBA",
+   "sportId": "2",
+   "sortOrder": 4858,
+   "tags": [
+    "OSB",
+    "EarlyExit",
+    "EarlyExitPlus",
+    "FeaturedSubcategory",
+    "PlayerStack",
+    "PrePack",
+    "SGP",
+    "SgpDynamicOdds",
+    "YourBetEligible",
+    "Featured",
+    "FavoriteableFromPage"
+   ],
+   "regions": [
+    {
+     "id": "227",
+     "name": "United States"
+    }
+   ],
+   "isTeamSwap": true,
+   "featured": true
+  }
+ ],
+ "events": [
+  {
+   "id": "35102243",
+   "seoIdentifier": "BOS Celtics @ DET Pistons",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "BOS Celtics @ DET Pistons",
+   "startEventDate": "2026-12-06T00:40:00.0000000Z",
+   "participants": [
+    {
+     "id": "32915",
+     "name": "DET Pistons",
+     "venueRole": "Home",
+     "type": "Team",
+     "sortOrder": 2,
+     "seoIdentifier": "Pistons",
+     "isNationalTeam": false,
+     "countryCode": "US"
+    },
+    {
+     "id": "32898",
+     "name": "BOS Celtics",
+     "venueRole": "Away",
+     "type": "Team",
+     "sortOrder": 1,
+     "seoIdentifier": "Celtics",
+     "isNationalTeam": false,
+     "countryCode": "US"
+    }
+   ],
+   "eventParticipantType": "TwoTeam",
+   "status": "NOT_STARTED",
+   "eventScorecard": {
+    "scorecardComponentId": 1
+   },
+   "tags": [
+    "EarlyExit",
+    "EarlyExitPlus",
+    "FeaturedSubcategory",
+    "OSB",
+    "PlayerStack",
+    "PrePack",
+    "SGP",
+    "SgpDynamicOdds",
+    "YourBetEligible"
+   ],
+   "metadata": {
+    "masterLeagueId": "29",
+    "numberOfParts": "4",
+    "secondsInOnePart": "720"
+   },
+   "sortOrder": 172802243,
+   "subscriptionKey": "league-events-42648"
+  },
+  {
+   "id": "35102693",
+   "seoIdentifier": "MEM Grizzlies @ POR Trail Blazers",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "MEM Grizzlies @ POR Trail Blazers",
+   "startEventDate": "2026-12-06T03:10:00.0000000Z",
+   "participants": [
+    {
+     "id": "32952",
+     "name": "POR Trail Blazers",
+     "venueRole": "Home",
+     "type": "Team",
+     "sortOrder": 2,
+     "seoIdentifier": "Trail Blazers",
+     "isNationalTeam": false,
+     "countryCode": "US"
+    },
+    {
+     "id": "32929",
+     "name": "MEM Grizzlies",
+     "venueRole": "Away",
+     "type": "Team",
+     "sortOrder": 1,
+     "seoIdentifier": "Grizzlies",
+     "isNationalTeam": false,
+     "countryCode": "US"
+    }
+   ],
+   "eventParticipantType": "TwoTeam",
+   "status": "NOT_STARTED",
+   "eventScorecard": {
+    "scorecardComponentId": 1
+   },
+   "tags": [
+    "EarlyExit",
+    "EarlyExitPlus",
+    "FeaturedSubcategory",
+    "OSB",
+    "PlayerStack",
+    "PrePack",
+    "SGP",
+    "SgpDynamicOdds",
+    "YourBetEligible"
+   ],
+   "metadata": {
+    "masterLeagueId": "29",
+    "numberOfParts": "4",
+    "secondsInOnePart": "720"
+   },
+   "sortOrder": 172812693,
+   "subscriptionKey": "league-events-42648"
+  },
+  {
+   "id": "35133633",
+   "seoIdentifier": "PHO Suns @ HOU Rockets",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "PHO Suns @ HOU Rockets",
+   "startEventDate": "2026-12-06T20:40:00.0000000Z",
+   "participants": [
+    {
+     "id": "32919",
+     "name": "HOU Rockets",
+     "venueRole": "Home",
+     "type": "Team",
+     "sortOrder": 2,
+     "seoIdentifier": "Rockets",
+     "isNationalTeam": false,
+     "countryCode": "US"
+    },
+    {
+     "id": "32949",
+     "name": "PHO Suns",
+     "venueRole": "Away",
+     "type": "Team",
+     "sortOrder": 1,
+     "seoIdentifier": "Suns",
+     "isNationalTeam": false,
+     "countryCode": "US"
+    }
+   ],
+   "eventParticipantType": "TwoTeam",
+   "status": "NOT_STARTED",
+   "eventScorecard": {
+    "scorecardComponentId": 1
+   },
+   "tags": [
+    "FeaturedSubcategory",
+    "OSB",
+    "PrePack",
+    "SGP",
+    "SgpDynamicOdds",
+    "YourBetEligible"
+   ],
+   "metadata": {
+    "masterLeagueId": "29",
+    "numberOfParts": "4",
+    "secondsInOnePart": "720"
+   },
+   "sortOrder": 172882633,
+   "subscriptionKey": "league-events-42648"
+  },
+  {
+   "id": "35133634",
+   "seoIdentifier": "MIL Bucks @ UTA Jazz",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "MIL Bucks @ UTA Jazz",
+   "startEventDate": "2026-12-06T22:10:00.0000000Z",
+   "participants": [
+    {
+     "id": "32959",
+     "name": "UTA Jazz",
+     "venueRole": "Home",
+     "type": "Team",
+     "sortOrder": 2,
+     "seoIdentifier": "Jazz",
+     "isNationalTeam": false,
+     "countryCode": "US"
+    },
+    {
+     "id": "32933",
+     "name": "MIL Bucks",
+     "venueRole": "Away",
+     "type": "Team",
+     "sortOrder": 1,
+     "seoIdentifier": "Bucks",
+     "isNationalTeam": false,
+     "countryCode": "US"
+    }
+   ],
+   "eventParticipantType": "TwoTeam",
+   "status": "NOT_STARTED",
+   "eventScorecard": {
+    "scorecardComponentId": 1
+   },
+   "tags": [
+    "FeaturedSubcategory",
+    "OSB",
+    "SGP",
+    "SgpDynamicOdds",
+    "YourBetEligible"
+   ],
+   "metadata": {
+    "masterLeagueId": "29",
+    "numberOfParts": "4",
+    "secondsInOnePart": "720"
+   },
+   "sortOrder": 172888634,
+   "subscriptionKey": "league-events-42648"
+  },
+  {
+   "id": "35133645",
+   "seoIdentifier": "ORL Magic @ CLE Cavaliers",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "ORL Magic @ CLE Cavaliers",
+   "startEventDate": "2026-12-06T23:10:00.0000000Z",
+   "participants": [
+    {
+     "id": "32908",
+     "name": "CLE Cavaliers",
+     "venueRole": "Home",
+     "type": "Team",
+     "sortOrder": 2,
+     "seoIdentifier": "Cavaliers",
+     "isNationalTeam": false,
+     "countryCode": "US"
+    },
+    {
+     "id": "32945",
+     "name": "ORL Magic",
+     "venueRole": "Away",
+     "type": "Team",
+     "sortOrder": 1,
+     "seoIdentifier": "Magic",
+     "isNationalTeam": false,
+     "countryCode": "US"
+    }
+   ],
+   "eventParticipantType": "TwoTeam",
+   "status": "NOT_STARTED",
+   "eventScorecard": {
+    "scorecardComponentId": 1
+   },
+   "tags": [
+    "FeaturedSubcategory",
+    "OSB",
+    "PrePack",
+    "SGP",
+    "SgpDynamicOdds",
+    "YourBetEligible"
+   ],
+   "metadata": {
+    "masterLeagueId": "29",
+    "numberOfParts": "4",
+    "secondsInOnePart": "720"
+   },
+   "sortOrder": 172892645,
+   "subscriptionKey": "league-events-42648"
+  },
+  {
+   "id": "35133646",
+   "seoIdentifier": "WAS Wizards @ NY Knicks",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "WAS Wizards @ NY Knicks",
+   "startEventDate": "2026-12-06T23:10:00.0000000Z",
+   "participants": [
+    {
+     "id": "32940",
+     "name": "NY Knicks",
+     "venueRole": "Home",
+     "type": "Team",
+     "sortOrder": 2,
+     "seoIdentifier": "Knicks",
+     "isNationalTeam": false,
+     "countryCode": "US"
+    },
+    {
+     "id": "32962",
+     "name": "WAS Wizards",
+     "venueRole": "Away",
+     "type": "Team",
+     "sortOrder": 1,
+     "seoIdentifier": "Wizards",
+     "isNationalTeam": false,
+     "countryCode": "US"
+    }
+   ],
+   "eventParticipantType": "TwoTeam",
+   "status": "NOT_STARTED",
+   "eventScorecard": {
+    "scorecardComponentId": 1
+   },
+   "tags": [
+    "FeaturedSubcategory",
+    "OSB",
+    "PrePack",
+    "SGP",
+    "SgpDynamicOdds",
+    "YourBetEligible"
+   ],
+   "metadata": {
+    "masterLeagueId": "29",
+    "numberOfParts": "4",
+    "secondsInOnePart": "720"
+   },
+   "sortOrder": 172892646,
+   "subscriptionKey": "league-events-42648"
+  },
+  {
+   "id": "35139492",
+   "seoIdentifier": "LA Lakers @ OKC Thunder",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "LA Lakers @ OKC Thunder",
+   "startEventDate": "2026-12-07T00:10:00.0000000Z",
+   "participants": [
+    {
+     "id": "32942",
+     "name": "OKC Thunder",
+     "venueRole": "Home",
+     "type": "Team",
+     "sortOrder": 2,
+     "seoIdentifier": "Thunder",
+     "isNationalTeam": false,
+     "countryCode": "US"
+    },
+    {
+     "id": "32927",
+     "name": "LA Lakers",
+     "venueRole": "Away",
+     "type": "Team",
+     "sortOrder": 1,
+     "seoIdentifier": "Lakers",
+     "isNationalTeam": false,
+     "countryCode": "US"
+    }
+   ],
+   "eventParticipantType": "TwoTeam",
+   "status": "NOT_STARTED",
+   "eventScorecard": {
+    "scorecardComponentId": 1
+   },
+   "tags": [
+    "FeaturedSubcategory",
+    "OSB",
+    "PrePack",
+    "SGP",
+    "SgpDynamicOdds",
+    "YourBetEligible"
+   ],
+   "metadata": {
+    "masterLeagueId": "29",
+    "numberOfParts": "4",
+    "secondsInOnePart": "720"
+   },
+   "sortOrder": 172896492,
+   "subscriptionKey": "league-events-42648"
+  }
+ ],
+ "markets": [
+  {
+   "id": "1_87454412",
+   "eventId": "35102243",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Moneyline",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "1_0",
+    "betOfferTypeId": 2,
+    "name": "Moneyline"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 187454412,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "2_87454412",
+   "eventId": "35102243",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Spread",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "2_0",
+    "betOfferTypeId": 1,
+    "name": "Spread"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 287454412,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "3_87454412",
+   "eventId": "35102243",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Total",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "3_0",
+    "betOfferTypeId": 6,
+    "name": "Total"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 387454412,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "1_87455797",
+   "eventId": "35102693",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Moneyline",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "1_0",
+    "betOfferTypeId": 2,
+    "name": "Moneyline"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 187455797,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "2_87455797",
+   "eventId": "35102693",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Spread",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "2_0",
+    "betOfferTypeId": 1,
+    "name": "Spread"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 287455797,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "3_87455797",
+   "eventId": "35102693",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Total",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "3_0",
+    "betOfferTypeId": 6,
+    "name": "Total"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 387455797,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "1_87533854",
+   "eventId": "35133633",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Moneyline",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "1_0",
+    "betOfferTypeId": 2,
+    "name": "Moneyline"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 187533854,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "2_87533854",
+   "eventId": "35133633",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Spread",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "2_0",
+    "betOfferTypeId": 1,
+    "name": "Spread"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 287533854,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "3_87533854",
+   "eventId": "35133633",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Total",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "3_0",
+    "betOfferTypeId": 6,
+    "name": "Total"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 387533854,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "1_87533855",
+   "eventId": "35133634",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Moneyline",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "1_0",
+    "betOfferTypeId": 2,
+    "name": "Moneyline"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 187533855,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "2_87533855",
+   "eventId": "35133634",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Spread",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "2_0",
+    "betOfferTypeId": 1,
+    "name": "Spread"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 287533855,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "3_87533855",
+   "eventId": "35133634",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Total",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "3_0",
+    "betOfferTypeId": 6,
+    "name": "Total"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 387533855,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "1_87533866",
+   "eventId": "35133645",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Moneyline",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "1_0",
+    "betOfferTypeId": 2,
+    "name": "Moneyline"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 187533866,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "2_87533866",
+   "eventId": "35133645",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Spread",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "2_0",
+    "betOfferTypeId": 1,
+    "name": "Spread"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 287533866,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "3_87533866",
+   "eventId": "35133645",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Total",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "3_0",
+    "betOfferTypeId": 6,
+    "name": "Total"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 387533866,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "1_87533867",
+   "eventId": "35133646",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Moneyline",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "1_0",
+    "betOfferTypeId": 2,
+    "name": "Moneyline"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 187533867,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "2_87533867",
+   "eventId": "35133646",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Spread",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "2_0",
+    "betOfferTypeId": 1,
+    "name": "Spread"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 287533867,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "3_87533867",
+   "eventId": "35133646",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Total",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "3_0",
+    "betOfferTypeId": 6,
+    "name": "Total"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 387533867,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "1_87548842",
+   "eventId": "35139492",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Moneyline",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "1_0",
+    "betOfferTypeId": 2,
+    "name": "Moneyline"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 187548842,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "2_87548842",
+   "eventId": "35139492",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Spread",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "2_0",
+    "betOfferTypeId": 1,
+    "name": "Spread"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 287548842,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  },
+  {
+   "id": "3_87548842",
+   "eventId": "35139492",
+   "sportId": "2",
+   "leagueId": "42648",
+   "name": "Total",
+   "subcategoryId": 4511,
+   "marketType": {
+    "id": "3_0",
+    "betOfferTypeId": 6,
+    "name": "Total"
+   },
+   "subscriptionKey": "league-events-42648",
+   "sortOrder": 387548842,
+   "tags": [
+    "SGP",
+    "YourBetEligible",
+    "Cashout",
+    "FeaturedSubcategory",
+    "OSB",
+    "Default",
+    "PrimaryMarket"
+   ],
+   "main": true,
+   "dynamicMetadata": {}
+  }
+ ],
+ "selections": [
+  {
+   "id": "0HC87454412N450_3",
+   "marketId": "2_87454412",
+   "label": "BOS Celtics",
+   "displayOdds": {
+    "american": "\u2212112",
+    "decimal": "1.89",
+    "fractional": "25/28",
+    "percentage": "52%",
+    "multiplier": "1.89x"
+   },
+   "trueOdds": 1.89285715,
+   "points": -4.5,
+   "outcomeType": "Away",
+   "participants": [
+    {
+     "id": "32898",
+     "name": "BOS Celtics",
+     "type": "Team",
+     "seoIdentifier": "Celtics",
+     "venueRole": "Away",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "19350"
+     }
+    }
+   ],
+   "sortOrder": -4501,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0HC87454412P450_1",
+   "marketId": "2_87454412",
+   "label": "DET Pistons",
+   "displayOdds": {
+    "american": "\u2212108",
+    "decimal": "1.92",
+    "fractional": "25/27",
+    "percentage": "51%",
+    "multiplier": "1.92x"
+   },
+   "trueOdds": 1.92592593,
+   "points": 4.5,
+   "outcomeType": "Home",
+   "participants": [
+    {
+     "id": "32915",
+     "name": "DET Pistons",
+     "type": "Team",
+     "seoIdentifier": "Pistons",
+     "venueRole": "Home",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "407"
+     }
+    }
+   ],
+   "sortOrder": -4499,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0HC87548842N250_3",
+   "marketId": "2_87548842",
+   "label": "LA Lakers",
+   "displayOdds": {
+    "american": "\u2212105",
+    "decimal": "1.95",
+    "fractional": "20/21",
+    "percentage": "51%",
+    "multiplier": "1.95x"
+   },
+   "trueOdds": 1.95238096,
+   "points": -2.5,
+   "outcomeType": "Away",
+   "participants": [
+    {
+     "id": "32927",
+     "name": "LA Lakers",
+     "type": "Team",
+     "seoIdentifier": "Lakers",
+     "venueRole": "Away",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "19651"
+     }
+    }
+   ],
+   "sortOrder": -2501,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0HC87548842P250_1",
+   "marketId": "2_87548842",
+   "label": "OKC Thunder",
+   "displayOdds": {
+    "american": "\u2212115",
+    "decimal": "1.86",
+    "fractional": "20/23",
+    "percentage": "53%",
+    "multiplier": "1.86x"
+   },
+   "trueOdds": 1.86956522,
+   "points": 2.5,
+   "outcomeType": "Home",
+   "participants": [
+    {
+     "id": "32942",
+     "name": "OKC Thunder",
+     "type": "Team",
+     "seoIdentifier": "Thunder",
+     "venueRole": "Home",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "59136"
+     }
+    }
+   ],
+   "sortOrder": -2499,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0HC87533855P250_3",
+   "marketId": "2_87533855",
+   "label": "MIL Bucks",
+   "displayOdds": {
+    "american": "\u2212105",
+    "decimal": "1.95",
+    "fractional": "20/21",
+    "percentage": "51%",
+    "multiplier": "1.95x"
+   },
+   "trueOdds": 1.95238096,
+   "points": 2.5,
+   "outcomeType": "Away",
+   "participants": [
+    {
+     "id": "32933",
+     "name": "MIL Bucks",
+     "type": "Team",
+     "seoIdentifier": "Bucks",
+     "venueRole": "Away",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "1801"
+     }
+    }
+   ],
+   "sortOrder": 2499,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0HC87533855N250_1",
+   "marketId": "2_87533855",
+   "label": "UTA Jazz",
+   "displayOdds": {
+    "american": "\u2212115",
+    "decimal": "1.86",
+    "fractional": "20/23",
+    "percentage": "53%",
+    "multiplier": "1.86x"
+   },
+   "trueOdds": 1.86956522,
+   "points": -2.5,
+   "outcomeType": "Home",
+   "participants": [
+    {
+     "id": "32959",
+     "name": "UTA Jazz",
+     "type": "Team",
+     "seoIdentifier": "Jazz",
+     "venueRole": "Home",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "19949"
+     }
+    }
+   ],
+   "sortOrder": 2501,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0HC87455797P350_3",
+   "marketId": "2_87455797",
+   "label": "MEM Grizzlies",
+   "displayOdds": {
+    "american": "\u2212112",
+    "decimal": "1.89",
+    "fractional": "25/28",
+    "percentage": "52%",
+    "multiplier": "1.89x"
+   },
+   "trueOdds": 1.89285715,
+   "points": 3.5,
+   "outcomeType": "Away",
+   "participants": [
+    {
+     "id": "32929",
+     "name": "MEM Grizzlies",
+     "type": "Team",
+     "seoIdentifier": "Grizzlies",
+     "venueRole": "Away",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "8504"
+     }
+    }
+   ],
+   "sortOrder": 3499,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0HC87533866P350_3",
+   "marketId": "2_87533866",
+   "label": "ORL Magic",
+   "displayOdds": {
+    "american": "\u2212115",
+    "decimal": "1.86",
+    "fractional": "20/23",
+    "percentage": "53%",
+    "multiplier": "1.86x"
+   },
+   "trueOdds": 1.86956522,
+   "points": 3.5,
+   "outcomeType": "Away",
+   "participants": [
+    {
+     "id": "32945",
+     "name": "ORL Magic",
+     "type": "Team",
+     "seoIdentifier": "Magic",
+     "venueRole": "Away",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "19732"
+     }
+    }
+   ],
+   "sortOrder": 3499,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0HC87455797N350_1",
+   "marketId": "2_87455797",
+   "label": "POR Trail Blazers",
+   "displayOdds": {
+    "american": "\u2212108",
+    "decimal": "1.92",
+    "fractional": "25/27",
+    "percentage": "51%",
+    "multiplier": "1.92x"
+   },
+   "trueOdds": 1.92592593,
+   "points": -3.5,
+   "outcomeType": "Home",
+   "participants": [
+    {
+     "id": "32952",
+     "name": "POR Trail Blazers",
+     "type": "Team",
+     "seoIdentifier": "Trail Blazers",
+     "venueRole": "Home",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "432"
+     }
+    }
+   ],
+   "sortOrder": 3501,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0HC87533866N350_1",
+   "marketId": "2_87533866",
+   "label": "CLE Cavaliers",
+   "displayOdds": {
+    "american": "\u2212105",
+    "decimal": "1.95",
+    "fractional": "20/21",
+    "percentage": "51%",
+    "multiplier": "1.95x"
+   },
+   "trueOdds": 1.95238096,
+   "points": -3.5,
+   "outcomeType": "Home",
+   "participants": [
+    {
+     "id": "32908",
+     "name": "CLE Cavaliers",
+     "type": "Team",
+     "seoIdentifier": "Cavaliers",
+     "venueRole": "Home",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "19947"
+     }
+    }
+   ],
+   "sortOrder": 3501,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0HC87533854P850_3",
+   "marketId": "2_87533854",
+   "label": "PHO Suns",
+   "displayOdds": {
+    "american": "\u2212105",
+    "decimal": "1.95",
+    "fractional": "20/21",
+    "percentage": "51%",
+    "multiplier": "1.95x"
+   },
+   "trueOdds": 1.95238096,
+   "points": 8.5,
+   "outcomeType": "Away",
+   "participants": [
+    {
+     "id": "32949",
+     "name": "PHO Suns",
+     "type": "Team",
+     "seoIdentifier": "Suns",
+     "venueRole": "Away",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "1808"
+     }
+    }
+   ],
+   "sortOrder": 8499,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0HC87533854N850_1",
+   "marketId": "2_87533854",
+   "label": "HOU Rockets",
+   "displayOdds": {
+    "american": "\u2212115",
+    "decimal": "1.86",
+    "fractional": "20/23",
+    "percentage": "53%",
+    "multiplier": "1.86x"
+   },
+   "trueOdds": 1.86956522,
+   "points": -8.5,
+   "outcomeType": "Home",
+   "participants": [
+    {
+     "id": "32919",
+     "name": "HOU Rockets",
+     "type": "Team",
+     "seoIdentifier": "Rockets",
+     "venueRole": "Home",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "251"
+     }
+    }
+   ],
+   "sortOrder": 8501,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0HC87533867P1250_3",
+   "marketId": "2_87533867",
+   "label": "WAS Wizards",
+   "displayOdds": {
+    "american": "\u2212110",
+    "decimal": "1.90",
+    "fractional": "10/11",
+    "percentage": "52%",
+    "multiplier": "1.90x"
+   },
+   "trueOdds": 1.90909091,
+   "points": 12.5,
+   "outcomeType": "Away",
+   "participants": [
+    {
+     "id": "32962",
+     "name": "WAS Wizards",
+     "type": "Team",
+     "seoIdentifier": "Wizards",
+     "venueRole": "Away",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "2226"
+     }
+    }
+   ],
+   "sortOrder": 12499,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0HC87533867N1250_1",
+   "marketId": "2_87533867",
+   "label": "NY Knicks",
+   "displayOdds": {
+    "american": "\u2212110",
+    "decimal": "1.90",
+    "fractional": "10/11",
+    "percentage": "52%",
+    "multiplier": "1.90x"
+   },
+   "trueOdds": 1.90909091,
+   "points": -12.5,
+   "outcomeType": "Home",
+   "participants": [
+    {
+     "id": "32940",
+     "name": "NY Knicks",
+     "type": "Team",
+     "seoIdentifier": "Knicks",
+     "venueRole": "Home",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "7329"
+     }
+    }
+   ],
+   "sortOrder": 12501,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0OU87454412O20650_1",
+   "marketId": "3_87454412",
+   "label": "Over",
+   "displayOdds": {
+    "american": "\u2212110",
+    "decimal": "1.90",
+    "fractional": "10/11",
+    "percentage": "52%",
+    "multiplier": "1.90x"
+   },
+   "trueOdds": 1.90909091,
+   "points": 206.5,
+   "outcomeType": "Over",
+   "sortOrder": 206500,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0OU87454412U20650_3",
+   "marketId": "3_87454412",
+   "label": "Under",
+   "displayOdds": {
+    "american": "\u2212110",
+    "decimal": "1.90",
+    "fractional": "10/11",
+    "percentage": "52%",
+    "multiplier": "1.90x"
+   },
+   "trueOdds": 1.90909091,
+   "points": 206.5,
+   "outcomeType": "Under",
+   "sortOrder": 206502,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0OU87533867O21550_1",
+   "marketId": "3_87533867",
+   "label": "Over",
+   "displayOdds": {
+    "american": "\u2212110",
+    "decimal": "1.90",
+    "fractional": "10/11",
+    "percentage": "52%",
+    "multiplier": "1.90x"
+   },
+   "trueOdds": 1.90909091,
+   "points": 215.5,
+   "outcomeType": "Over",
+   "sortOrder": 215500,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0OU87533867U21550_3",
+   "marketId": "3_87533867",
+   "label": "Under",
+   "displayOdds": {
+    "american": "\u2212110",
+    "decimal": "1.90",
+    "fractional": "10/11",
+    "percentage": "52%",
+    "multiplier": "1.90x"
+   },
+   "trueOdds": 1.90909091,
+   "points": 215.5,
+   "outcomeType": "Under",
+   "sortOrder": 215502,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0OU87533854O22050_1",
+   "marketId": "3_87533854",
+   "label": "Over",
+   "displayOdds": {
+    "american": "\u2212110",
+    "decimal": "1.90",
+    "fractional": "10/11",
+    "percentage": "52%",
+    "multiplier": "1.90x"
+   },
+   "trueOdds": 1.90909091,
+   "points": 220.5,
+   "outcomeType": "Over",
+   "sortOrder": 220500,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0OU87533854U22050_3",
+   "marketId": "3_87533854",
+   "label": "Under",
+   "displayOdds": {
+    "american": "\u2212110",
+    "decimal": "1.90",
+    "fractional": "10/11",
+    "percentage": "52%",
+    "multiplier": "1.90x"
+   },
+   "trueOdds": 1.90909091,
+   "points": 220.5,
+   "outcomeType": "Under",
+   "sortOrder": 220502,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0OU87533866O22150_1",
+   "marketId": "3_87533866",
+   "label": "Over",
+   "displayOdds": {
+    "american": "\u2212110",
+    "decimal": "1.90",
+    "fractional": "10/11",
+    "percentage": "52%",
+    "multiplier": "1.90x"
+   },
+   "trueOdds": 1.90909091,
+   "points": 221.5,
+   "outcomeType": "Over",
+   "sortOrder": 221500,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0OU87533866U22150_3",
+   "marketId": "3_87533866",
+   "label": "Under",
+   "displayOdds": {
+    "american": "\u2212110",
+    "decimal": "1.90",
+    "fractional": "10/11",
+    "percentage": "52%",
+    "multiplier": "1.90x"
+   },
+   "trueOdds": 1.90909091,
+   "points": 221.5,
+   "outcomeType": "Under",
+   "sortOrder": 221502,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0OU87548842O22350_1",
+   "marketId": "3_87548842",
+   "label": "Over",
+   "displayOdds": {
+    "american": "\u2212114",
+    "decimal": "1.87",
+    "fractional": "50/57",
+    "percentage": "53%",
+    "multiplier": "1.87x"
+   },
+   "trueOdds": 1.87719299,
+   "points": 223.5,
+   "outcomeType": "Over",
+   "sortOrder": 223500,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0OU87548842U22350_3",
+   "marketId": "3_87548842",
+   "label": "Under",
+   "displayOdds": {
+    "american": "\u2212106",
+    "decimal": "1.94",
+    "fractional": "50/53",
+    "percentage": "51%",
+    "multiplier": "1.94x"
+   },
+   "trueOdds": 1.94339623,
+   "points": 223.5,
+   "outcomeType": "Under",
+   "sortOrder": 223502,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0OU87455797O22450_1",
+   "marketId": "3_87455797",
+   "label": "Over",
+   "displayOdds": {
+    "american": "\u2212110",
+    "decimal": "1.90",
+    "fractional": "10/11",
+    "percentage": "52%",
+    "multiplier": "1.90x"
+   },
+   "trueOdds": 1.90909091,
+   "points": 224.5,
+   "outcomeType": "Over",
+   "sortOrder": 224500,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0OU87455797U22450_3",
+   "marketId": "3_87455797",
+   "label": "Under",
+   "displayOdds": {
+    "american": "\u2212110",
+    "decimal": "1.90",
+    "fractional": "10/11",
+    "percentage": "52%",
+    "multiplier": "1.90x"
+   },
+   "trueOdds": 1.90909091,
+   "points": 224.5,
+   "outcomeType": "Under",
+   "sortOrder": 224502,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0OU87533855O23250_1",
+   "marketId": "3_87533855",
+   "label": "Over",
+   "displayOdds": {
+    "american": "\u2212110",
+    "decimal": "1.90",
+    "fractional": "10/11",
+    "percentage": "52%",
+    "multiplier": "1.90x"
+   },
+   "trueOdds": 1.90909091,
+   "points": 232.5,
+   "outcomeType": "Over",
+   "sortOrder": 232500,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0OU87533855U23250_3",
+   "marketId": "3_87533855",
+   "label": "Under",
+   "displayOdds": {
+    "american": "\u2212110",
+    "decimal": "1.90",
+    "fractional": "10/11",
+    "percentage": "52%",
+    "multiplier": "1.90x"
+   },
+   "trueOdds": 1.90909091,
+   "points": 232.5,
+   "outcomeType": "Under",
+   "sortOrder": 232502,
+   "tags": [
+    "MainPointLine",
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0ML87454412_3",
+   "marketId": "1_87454412",
+   "label": "BOS Celtics",
+   "displayOdds": {
+    "american": "\u2212185",
+    "decimal": "1.54",
+    "fractional": "20/37",
+    "percentage": "64%",
+    "multiplier": "1.54x"
+   },
+   "trueOdds": 1.54054055,
+   "outcomeType": "Away",
+   "participants": [
+    {
+     "id": "32898",
+     "name": "BOS Celtics",
+     "type": "Team",
+     "seoIdentifier": "Celtics",
+     "venueRole": "Away",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "19350"
+     }
+    }
+   ],
+   "sortOrder": 13854479,
+   "tags": [
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0ML87455797_3",
+   "marketId": "1_87455797",
+   "label": "MEM Grizzlies",
+   "displayOdds": {
+    "american": "+136",
+    "decimal": "2.36",
+    "fractional": "34/25",
+    "percentage": "42%",
+    "multiplier": "2.36x"
+   },
+   "trueOdds": 2.36,
+   "outcomeType": "Away",
+   "participants": [
+    {
+     "id": "32929",
+     "name": "MEM Grizzlies",
+     "type": "Team",
+     "seoIdentifier": "Grizzlies",
+     "venueRole": "Away",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "8504"
+     }
+    }
+   ],
+   "sortOrder": 13890942,
+   "tags": [
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0ML87533854_3",
+   "marketId": "1_87533854",
+   "label": "PHO Suns",
+   "displayOdds": {
+    "american": "+300",
+    "decimal": "4.00",
+    "fractional": "3/1",
+    "percentage": "25%",
+    "multiplier": "4.00x"
+   },
+   "trueOdds": 4,
+   "outcomeType": "Away",
+   "participants": [
+    {
+     "id": "32949",
+     "name": "PHO Suns",
+     "type": "Team",
+     "seoIdentifier": "Suns",
+     "venueRole": "Away",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "1808"
+     }
+    }
+   ],
+   "sortOrder": 15754286,
+   "tags": [
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0ML87533855_3",
+   "marketId": "1_87533855",
+   "label": "MIL Bucks",
+   "displayOdds": {
+    "american": "+119",
+    "decimal": "2.19",
+    "fractional": "119/100",
+    "percentage": "45%",
+    "multiplier": "2.19x"
+   },
+   "trueOdds": 2.19,
+   "outcomeType": "Away",
+   "participants": [
+    {
+     "id": "32933",
+     "name": "MIL Bucks",
+     "type": "Team",
+     "seoIdentifier": "Bucks",
+     "venueRole": "Away",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "1801"
+     }
+    }
+   ],
+   "sortOrder": 15754293,
+   "tags": [
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0ML87533866_3",
+   "marketId": "1_87533866",
+   "label": "ORL Magic",
+   "displayOdds": {
+    "american": "+125",
+    "decimal": "2.25",
+    "fractional": "5/4",
+    "percentage": "44%",
+    "multiplier": "2.25x"
+   },
+   "trueOdds": 2.25,
+   "outcomeType": "Away",
+   "participants": [
+    {
+     "id": "32945",
+     "name": "ORL Magic",
+     "type": "Team",
+     "seoIdentifier": "Magic",
+     "venueRole": "Away",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "19732"
+     }
+    }
+   ],
+   "sortOrder": 15754370,
+   "tags": [
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0ML87533867_3",
+   "marketId": "1_87533867",
+   "label": "WAS Wizards",
+   "displayOdds": {
+    "american": "+412",
+    "decimal": "5.12",
+    "fractional": "103/25",
+    "percentage": "19%",
+    "multiplier": "5.12x"
+   },
+   "trueOdds": 5.12,
+   "outcomeType": "Away",
+   "participants": [
+    {
+     "id": "32962",
+     "name": "WAS Wizards",
+     "type": "Team",
+     "seoIdentifier": "Wizards",
+     "venueRole": "Away",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "2226"
+     }
+    }
+   ],
+   "sortOrder": 15754377,
+   "tags": [
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0ML87548842_3",
+   "marketId": "1_87548842",
+   "label": "LA Lakers",
+   "displayOdds": {
+    "american": "\u2212136",
+    "decimal": "1.73",
+    "fractional": "25/34",
+    "percentage": "57%",
+    "multiplier": "1.73x"
+   },
+   "trueOdds": 1.73529412,
+   "outcomeType": "Away",
+   "participants": [
+    {
+     "id": "32927",
+     "name": "LA Lakers",
+     "type": "Team",
+     "seoIdentifier": "Lakers",
+     "venueRole": "Away",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "19651"
+     }
+    }
+   ],
+   "sortOrder": 16098245,
+   "tags": [
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0ML87454412_1",
+   "marketId": "1_87454412",
+   "label": "DET Pistons",
+   "displayOdds": {
+    "american": "+155",
+    "decimal": "2.55",
+    "fractional": "31/20",
+    "percentage": "39%",
+    "multiplier": "2.55x"
+   },
+   "trueOdds": 2.55,
+   "outcomeType": "Home",
+   "participants": [
+    {
+     "id": "32915",
+     "name": "DET Pistons",
+     "type": "Team",
+     "seoIdentifier": "Pistons",
+     "venueRole": "Home",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "407"
+     }
+    }
+   ],
+   "sortOrder": 33854475,
+   "tags": [
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0ML87455797_1",
+   "marketId": "1_87455797",
+   "label": "POR Trail Blazers",
+   "displayOdds": {
+    "american": "\u2212162",
+    "decimal": "1.61",
+    "fractional": "50/81",
+    "percentage": "61%",
+    "multiplier": "1.61x"
+   },
+   "trueOdds": 1.61728396,
+   "outcomeType": "Home",
+   "participants": [
+    {
+     "id": "32952",
+     "name": "POR Trail Blazers",
+     "type": "Team",
+     "seoIdentifier": "Trail Blazers",
+     "venueRole": "Home",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "432"
+     }
+    }
+   ],
+   "sortOrder": 33890938,
+   "tags": [
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0ML87533854_1",
+   "marketId": "1_87533854",
+   "label": "HOU Rockets",
+   "displayOdds": {
+    "american": "\u2212378",
+    "decimal": "1.26",
+    "fractional": "50/189",
+    "percentage": "79%",
+    "multiplier": "1.26x"
+   },
+   "trueOdds": 1.26455027,
+   "outcomeType": "Home",
+   "participants": [
+    {
+     "id": "32919",
+     "name": "HOU Rockets",
+     "type": "Team",
+     "seoIdentifier": "Rockets",
+     "venueRole": "Home",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "251"
+     }
+    }
+   ],
+   "sortOrder": 35754282,
+   "tags": [
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0ML87533855_1",
+   "marketId": "1_87533855",
+   "label": "UTA Jazz",
+   "displayOdds": {
+    "american": "\u2212142",
+    "decimal": "1.70",
+    "fractional": "50/71",
+    "percentage": "58%",
+    "multiplier": "1.70x"
+   },
+   "trueOdds": 1.70422536,
+   "outcomeType": "Home",
+   "participants": [
+    {
+     "id": "32959",
+     "name": "UTA Jazz",
+     "type": "Team",
+     "seoIdentifier": "Jazz",
+     "venueRole": "Home",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "19949"
+     }
+    }
+   ],
+   "sortOrder": 35754289,
+   "tags": [
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0ML87533866_1",
+   "marketId": "1_87533866",
+   "label": "CLE Cavaliers",
+   "displayOdds": {
+    "american": "\u2212148",
+    "decimal": "1.67",
+    "fractional": "25/37",
+    "percentage": "59%",
+    "multiplier": "1.67x"
+   },
+   "trueOdds": 1.67567568,
+   "outcomeType": "Home",
+   "participants": [
+    {
+     "id": "32908",
+     "name": "CLE Cavaliers",
+     "type": "Team",
+     "seoIdentifier": "Cavaliers",
+     "venueRole": "Home",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "19947"
+     }
+    }
+   ],
+   "sortOrder": 35754366,
+   "tags": [
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0ML87533867_1",
+   "marketId": "1_87533867",
+   "label": "NY Knicks",
+   "displayOdds": {
+    "american": "\u2212546",
+    "decimal": "1.18",
+    "fractional": "50/273",
+    "percentage": "84%",
+    "multiplier": "1.18x"
+   },
+   "trueOdds": 1.18315019,
+   "outcomeType": "Home",
+   "participants": [
+    {
+     "id": "32940",
+     "name": "NY Knicks",
+     "type": "Team",
+     "seoIdentifier": "Knicks",
+     "venueRole": "Home",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "7329"
+     }
+    }
+   ],
+   "sortOrder": 35754373,
+   "tags": [
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  },
+  {
+   "id": "0ML87548842_1",
+   "marketId": "1_87548842",
+   "label": "OKC Thunder",
+   "displayOdds": {
+    "american": "+115",
+    "decimal": "2.15",
+    "fractional": "23/20",
+    "percentage": "46%",
+    "multiplier": "2.15x"
+   },
+   "trueOdds": 2.15,
+   "outcomeType": "Home",
+   "participants": [
+    {
+     "id": "32942",
+     "name": "OKC Thunder",
+     "type": "Team",
+     "seoIdentifier": "Thunder",
+     "venueRole": "Home",
+     "isNationalTeam": false,
+     "countryCode": "US",
+     "metadata": {
+      "sdid": "59136"
+     }
+    }
+   ],
+   "sortOrder": 36098241,
+   "tags": [
+    "SGP",
+    "OSB"
+   ],
+   "main": true,
+   "metadata": {}
+  }
+ ]
+}

@@ -4,9 +4,11 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"sync"
 	"time"
 
 	"github.com/austinbyron/betanalysis/internal/config"
+	"github.com/austinbyron/betanalysis/internal/teams"
 	"github.com/austinbyron/betanalysis/pkg/types"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
@@ -17,7 +19,22 @@ import (
 // PostgresDB wraps sqlx.DB with repository methods
 type PostgresDB struct {
 	db *sqlx.DB
+
+	// priorNames caches fuzzy prior-name resolutions (see TeamPrior)
+	priorMu    sync.Mutex
+	priorNames map[string]priorAlias
 }
+
+// priorAlias is a cached resolution of a team name to the spelling its
+// prior was seeded under ("" = none)
+type priorAlias struct {
+	name string
+	at   time.Time
+}
+
+// priorAliasTTL bounds how long a resolution is trusted — reseeding
+// priors (daemon start, CLI seed-priors) is rare.
+const priorAliasTTL = 10 * time.Minute
 
 // NewPostgres creates a new PostgreSQL connection
 func NewPostgres(cfg config.DatabaseConfig) (*PostgresDB, error) {
@@ -166,6 +183,28 @@ func (p *PostgresDB) GetStaleScheduledGames(before time.Time) ([]types.Game, err
 	return games, nil
 }
 
+// GetGamesInWindow returns every game of a sport commencing within
+// [start, end], whatever its status, oldest first. commence_time is a UTC
+// wall clock: pass UTC times.
+func (p *PostgresDB) GetGamesInWindow(sportKey string, start, end time.Time) ([]types.Game, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	var games []types.Game
+	query := `
+		SELECT id, sport_key, commence_time, home_team, away_team, status, home_score, away_score, created_at, updated_at
+		FROM games
+		WHERE sport_key = $1 AND commence_time >= $2 AND commence_time <= $3
+		ORDER BY commence_time ASC
+	`
+
+	if err := p.db.SelectContext(ctx, &games, query, sportKey, start, end); err != nil {
+		return nil, fmt.Errorf("failed to get games in window: %w", err)
+	}
+
+	return games, nil
+}
+
 // GetGameByID returns a game by its ID
 func (p *PostgresDB) GetGameByID(id string) (*types.Game, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -272,6 +311,29 @@ func (p *PostgresDB) GetOddsForGameAt(gameID string, asOf time.Time) ([]types.Ga
 
 	if err := p.db.SelectContext(ctx, &odds, query, gameID, asOf); err != nil {
 		return nil, fmt.Errorf("failed to get odds: %w", err)
+	}
+
+	return odds, nil
+}
+
+// GetOddsHistory returns every stored moneyline snapshot for a game, oldest
+// first — the line's full movement. Market strategies read each book's
+// opener from it, and their backtest replays it snapshot by snapshot.
+func (p *PostgresDB) GetOddsHistory(gameID string) ([]types.GameOdds, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	var odds []types.GameOdds
+	query := `
+		SELECT id, game_id, bookmaker, market_type, home_odds, away_odds, draw_odds,
+			home_spread, away_spread, over_under, over_odds, under_odds, last_update, retrieved_at, source
+		FROM game_odds
+		WHERE game_id = $1 AND market_type = $2
+		ORDER BY retrieved_at ASC, id ASC
+	`
+
+	if err := p.db.SelectContext(ctx, &odds, query, gameID, types.MarketMoneyline); err != nil {
+		return nil, fmt.Errorf("failed to get odds history: %w", err)
 	}
 
 	return odds, nil
@@ -492,7 +554,8 @@ func (p *PostgresDB) GetPendingBets() ([]types.Bet, error) {
 	query := `
 		SELECT id, portfolio_id, game_id, selection, market_type, odds, stake,
 			potential_win, actual_win, status, expected_value, COALESCE(model_probability, 0) AS model_probability,
-			model_id, bookmaker, notes, settled_at, created_at, updated_at
+			model_id, bookmaker, notes, settled_at, created_at, updated_at,
+			closing_odds, closing_fair_prob, clv, price_clv, clv_at
 		FROM bets WHERE status = 'pending'
 	`
 
@@ -526,7 +589,8 @@ func (p *PostgresDB) GetSettledBets() ([]types.Bet, error) {
 	query := `
 		SELECT id, portfolio_id, game_id, selection, market_type, odds, stake,
 			potential_win, actual_win, status, expected_value, COALESCE(model_probability, 0) AS model_probability,
-			model_id, bookmaker, notes, settled_at, created_at, updated_at
+			model_id, bookmaker, notes, settled_at, created_at, updated_at,
+			closing_odds, closing_fair_prob, clv, price_clv, clv_at
 		FROM bets WHERE status IN ('won', 'lost', 'void') AND settled_at IS NOT NULL
 		ORDER BY settled_at ASC
 	`
@@ -709,7 +773,24 @@ func (p *PostgresDB) SeedTeamPrior(prior types.TeamPrior) error {
 // TeamPrior returns a team's seeded pseudo-counts, (0, 0) when unseeded.
 // It implements analysis.PriorsProvider, which cannot error — failures log
 // and fall back to no prior, matching TeamStatsService.TeamRecord.
+//
+// Priors are seeded under ESPN's spelling while games carry The Odds
+// API's ("San José State" vs "San Jose State", "Youngstown State" vs
+// "Youngstown St"), so an exact miss resolves the name through the
+// shared teams matcher against the sport's seeded names.
 func (p *PostgresDB) TeamPrior(teamName, sportKey string) (priorWins, priorLosses float64) {
+	if w, l, ok := p.exactTeamPrior(teamName, sportKey); ok {
+		return w, l
+	}
+	alias := p.resolvePriorName(teamName, sportKey)
+	if alias == "" {
+		return 0, 0
+	}
+	w, l, _ := p.exactTeamPrior(alias, sportKey)
+	return w, l
+}
+
+func (p *PostgresDB) exactTeamPrior(teamName, sportKey string) (priorWins, priorLosses float64, ok bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
@@ -723,10 +804,39 @@ func (p *PostgresDB) TeamPrior(teamName, sportKey string) (priorWins, priorLosse
 		if err != sql.ErrNoRows {
 			log.Error().Err(err).Str("team", teamName).Msg("Failed to get team prior")
 		}
-		return 0, 0
+		return 0, 0, false
 	}
 
-	return prior.PriorWins, prior.PriorLosses
+	return prior.PriorWins, prior.PriorLosses, true
+}
+
+// resolvePriorName maps a team name to the unique seeded prior name the
+// teams matcher accepts, "" when none or ambiguous. Cached per name.
+func (p *PostgresDB) resolvePriorName(teamName, sportKey string) string {
+	key := sportKey + "|" + teamName
+	p.priorMu.Lock()
+	if a, ok := p.priorNames[key]; ok && time.Since(a.at) < priorAliasTTL {
+		p.priorMu.Unlock()
+		return a.name
+	}
+	p.priorMu.Unlock()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	var names []string
+	if err := p.db.SelectContext(ctx, &names, `SELECT team_name FROM team_priors WHERE sport_key = $1`, sportKey); err != nil {
+		log.Error().Err(err).Str("sport", sportKey).Msg("Failed to list team priors")
+		return ""
+	}
+	name, _ := teams.Resolve(teamName, names)
+
+	p.priorMu.Lock()
+	if p.priorNames == nil {
+		p.priorNames = make(map[string]priorAlias)
+	}
+	p.priorNames[key] = priorAlias{name: name, at: time.Now()}
+	p.priorMu.Unlock()
+	return name
 }
 
 // CountFinishedGames returns how many finished games a sport has recorded
@@ -1077,7 +1187,7 @@ func (p *PostgresDB) GetPendingConsensusPicks() ([]types.ConsensusPick, error) {
 	query := `
 		SELECT id, game_id, selection, votes, total, strong, upgraded_to_strong_at,
 			avg_prob, min_ev, best_odds, best_book, stake, status, pnl, backfilled,
-			created_at, settled_at
+			created_at, settled_at, closing_fair_prob, clv, clv_at
 		FROM consensus_picks WHERE status = 'pending'
 	`
 
@@ -1099,7 +1209,7 @@ func (p *PostgresDB) GetSettledConsensusPicks() ([]types.ConsensusPick, error) {
 	query := `
 		SELECT id, game_id, selection, votes, total, strong, upgraded_to_strong_at,
 			avg_prob, min_ev, best_odds, best_book, stake, status, pnl, backfilled,
-			created_at, settled_at
+			created_at, settled_at, closing_fair_prob, clv, clv_at
 		FROM consensus_picks
 		WHERE status IN ('won', 'lost', 'void') AND settled_at IS NOT NULL
 		ORDER BY settled_at ASC
@@ -1144,4 +1254,131 @@ func (p *PostgresDB) GetAllConsensusNotifications() ([]types.ConsensusNotificati
 	}
 
 	return rows, nil
+}
+
+// GetClosingOdds returns each bookmaker's last moneyline snapshot taken at
+// or before commence — the closing line. retrieved_at and commence_time are
+// both UTC wall clock, except Odds API rows before 2026-07-20, whose
+// retrieved_at was stamped in Pi-local time (7h behind) and so can look
+// pre-commence while holding in-play prices. last_update (the book's own
+// UTC change time) excludes those: a line last changed after commence is
+// not a closing line, and one last changed before it still held at the
+// close.
+func (p *PostgresDB) GetClosingOdds(gameID string, commence time.Time) ([]types.GameOdds, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	var odds []types.GameOdds
+	query := `
+		SELECT DISTINCT ON (bookmaker)
+			id, game_id, bookmaker, market_type, home_odds, away_odds, draw_odds,
+			last_update, retrieved_at, source
+		FROM game_odds
+		WHERE game_id = $1 AND market_type = $2
+			AND retrieved_at <= $3
+			AND (last_update IS NULL OR last_update <= $3)
+		ORDER BY bookmaker, retrieved_at DESC
+	`
+
+	if err := p.db.SelectContext(ctx, &odds, query, gameID, types.MarketMoneyline, commence); err != nil {
+		return nil, fmt.Errorf("failed to get closing odds: %w", err)
+	}
+
+	return odds, nil
+}
+
+// GetBetsAwaitingCLV returns moneyline bets not yet evaluated for closing
+// line value whose game commenced before cutoff (UTC wall clock). Voids
+// are skipped: their game never ran as listed.
+func (p *PostgresDB) GetBetsAwaitingCLV(cutoff time.Time) ([]types.CLVTarget, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	var targets []types.CLVTarget
+	query := `
+		SELECT b.id, b.game_id, b.selection, b.odds, COALESCE(b.bookmaker, '') AS bookmaker, g.commence_time
+		FROM bets b JOIN games g ON g.id = b.game_id
+		WHERE b.clv_at IS NULL AND b.market_type = $1 AND b.status <> 'void'
+			AND g.commence_time < $2
+		ORDER BY g.commence_time ASC
+	`
+
+	if err := p.db.SelectContext(ctx, &targets, query, types.MarketMoneyline, cutoff.UTC()); err != nil {
+		return nil, fmt.Errorf("failed to get bets awaiting clv: %w", err)
+	}
+
+	return targets, nil
+}
+
+// GetConsensusPicksAwaitingCLV is GetBetsAwaitingCLV for the consensus
+// record, pricing each pick at its first-seen best odds and book.
+func (p *PostgresDB) GetConsensusPicksAwaitingCLV(cutoff time.Time) ([]types.CLVTarget, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	var targets []types.CLVTarget
+	query := `
+		SELECT cp.id::text AS id, cp.game_id, cp.selection, cp.best_odds AS odds,
+			cp.best_book AS bookmaker, g.commence_time
+		FROM consensus_picks cp JOIN games g ON g.id = cp.game_id
+		WHERE cp.clv_at IS NULL AND cp.status <> 'void' AND g.commence_time < $1
+		ORDER BY g.commence_time ASC
+	`
+
+	if err := p.db.SelectContext(ctx, &targets, query, cutoff.UTC()); err != nil {
+		return nil, fmt.Errorf("failed to get consensus picks awaiting clv: %w", err)
+	}
+
+	return targets, nil
+}
+
+// SaveBetCLV stamps a bet's closing line value. at is stored as UTC wall
+// clock; nil result fields store NULL.
+func (p *PostgresDB) SaveBetCLV(id string, r types.CLVResult, at time.Time) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	query := `
+		UPDATE bets SET closing_odds = $2, closing_fair_prob = $3, clv = $4, price_clv = $5, clv_at = $6
+		WHERE id = $1
+	`
+
+	_, err := p.db.ExecContext(ctx, query, id, r.ClosingOdds, r.ClosingFairProb, r.CLV, r.PriceCLV, at.UTC())
+	return err
+}
+
+// SaveConsensusPickCLV stamps a consensus pick's closing line value
+func (p *PostgresDB) SaveConsensusPickCLV(id string, r types.CLVResult, at time.Time) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	query := `
+		UPDATE consensus_picks SET closing_fair_prob = $2, clv = $3, clv_at = $4
+		WHERE id = $1::int
+	`
+
+	_, err := p.db.ExecContext(ctx, query, id, r.ClosingFairProb, r.CLV, at.UTC())
+	return err
+}
+
+// ResetCLV clears every evaluated closing line value so the next capture
+// pass recomputes all of history (after a definition change).
+func (p *PostgresDB) ResetCLV() error {
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	if _, err := p.db.ExecContext(ctx, `
+		UPDATE bets SET closing_odds = NULL, closing_fair_prob = NULL, clv = NULL,
+			price_clv = NULL, clv_at = NULL
+		WHERE clv_at IS NOT NULL
+	`); err != nil {
+		return fmt.Errorf("failed to reset bet clv: %w", err)
+	}
+	if _, err := p.db.ExecContext(ctx, `
+		UPDATE consensus_picks SET closing_fair_prob = NULL, clv = NULL, clv_at = NULL
+		WHERE clv_at IS NOT NULL
+	`); err != nil {
+		return fmt.Errorf("failed to reset consensus clv: %w", err)
+	}
+	return nil
 }

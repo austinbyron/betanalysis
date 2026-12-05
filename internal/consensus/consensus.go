@@ -142,7 +142,7 @@ func Compute(store Store, lineup []contenders.Contender, cfg *config.Config) []P
 		}
 		eligible := 0
 		for _, c := range lineup {
-			if c.CoversSport(sport) {
+			if !c.Paused && c.CoversSport(sport) {
 				eligible++
 			}
 		}
@@ -152,7 +152,7 @@ func Compute(store Store, lineup []contenders.Contender, cfg *config.Config) []P
 				continue
 			}
 			for _, c := range lineup {
-				if !c.CoversSport(sport) {
+				if c.Paused || !c.CoversSport(sport) {
 					continue
 				}
 				bet := c.Selector.RecommendMeanBet(game, odds)

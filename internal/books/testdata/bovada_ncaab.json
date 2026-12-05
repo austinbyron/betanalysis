@@ -1,0 +1,1132 @@
+[
+ {
+  "path": [
+   {
+    "id": "23110",
+    "link": "/basketball/college-basketball",
+    "description": "College Basketball",
+    "type": "LEAGUE",
+    "sportCode": "BASK",
+    "order": 5,
+    "leaf": true,
+    "current": true
+   },
+   {
+    "id": "227",
+    "link": "/basketball",
+    "description": "Basketball",
+    "type": "SPORT",
+    "sportCode": "BASK",
+    "order": 1,
+    "leaf": false,
+    "current": false
+   }
+  ],
+  "events": [
+   {
+    "id": "34429607",
+    "description": "Queens NC @ Gardner-Webb",
+    "type": "GAMEEVENT",
+    "link": "/basketball/college-basketball/queens-nc-gardner-webb-202612051300",
+    "status": "U",
+    "sport": "BASK",
+    "startTime": 1796493600000,
+    "live": false,
+    "awayTeamFirst": true,
+    "denySameGame": "NO",
+    "teaserAllowed": true,
+    "competitionId": "23110",
+    "notes": "",
+    "numMarkets": 67,
+    "lastModified": 1796452531095,
+    "competitors": [
+     {
+      "id": "34429607-11699900",
+      "name": "Gardner-Webb",
+      "home": true,
+      "shortName": "Gardner-Webb"
+     },
+     {
+      "id": "34429607-16595545",
+      "name": "Queens NC",
+      "home": false,
+      "shortName": "Queens NC"
+     }
+    ],
+    "displayGroups": [
+     {
+      "id": "100-97",
+      "description": "Game Lines",
+      "defaultType": true,
+      "alternateType": false,
+      "markets": [
+       {
+        "id": "549821389",
+        "descriptionKey": "Head To Head",
+        "description": "Moneyline",
+        "key": "2W-12",
+        "marketTypeId": "3059",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2496446159",
+          "description": "Queens NC",
+          "status": "O",
+          "type": "A",
+          "competitorId": "34429607-16595545",
+          "price": {
+           "id": "42109318302",
+           "american": "-480",
+           "decimal": "1.208333",
+           "fractional": "5/24"
+          }
+         },
+         {
+          "id": "2496446160",
+          "description": "Gardner-Webb",
+          "status": "O",
+          "type": "H",
+          "competitorId": "34429607-11699900",
+          "price": {
+           "id": "42109318301",
+           "american": "+350",
+           "decimal": "4.50",
+           "fractional": "7/2"
+          }
+         }
+        ]
+       },
+       {
+        "id": "549821394",
+        "descriptionKey": "Main Dynamic Over/Under",
+        "description": "Total",
+        "key": "2W-OU",
+        "marketTypeId": "120725",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2496445438",
+          "description": "Over",
+          "status": "O",
+          "type": "O",
+          "price": {
+           "id": "42109383171",
+           "handicap": "159.5",
+           "american": "-110",
+           "decimal": "1.909091",
+           "fractional": "10/11"
+          }
+         },
+         {
+          "id": "2496445439",
+          "description": "Under",
+          "status": "O",
+          "type": "U",
+          "price": {
+           "id": "42109383172",
+           "handicap": "159.5",
+           "american": "-110",
+           "decimal": "1.909091",
+           "fractional": "10/11"
+          }
+         }
+        ]
+       },
+       {
+        "id": "549821395",
+        "descriptionKey": "Main Dynamic Asian Handicap",
+        "description": "Point Spread",
+        "key": "2W-HCAP",
+        "marketTypeId": "120726",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2496445444",
+          "description": "Queens NC",
+          "status": "O",
+          "type": "A",
+          "competitorId": "34429607-16595545",
+          "price": {
+           "id": "42109318348",
+           "handicap": "-9.5",
+           "american": "-105",
+           "decimal": "1.952381",
+           "fractional": "20/21"
+          }
+         },
+         {
+          "id": "2496445445",
+          "description": "Gardner-Webb",
+          "status": "O",
+          "type": "H",
+          "competitorId": "34429607-11699900",
+          "price": {
+           "id": "42109318347",
+           "handicap": "9.5",
+           "american": "-115",
+           "decimal": "1.870",
+           "fractional": "20/23"
+          }
+         }
+        ]
+       }
+      ],
+      "order": 1
+     }
+    ],
+    "availableSGP": true,
+    "hasStreaming": false
+   },
+   {
+    "id": "34442628",
+    "description": "Saint Mary's CA @ Oklahoma State",
+    "type": "GAMEEVENT",
+    "link": "/basketball/college-basketball/saint-mary-s-ca-oklahoma-state-202612051515",
+    "status": "U",
+    "sport": "BASK",
+    "startTime": 1796501700000,
+    "live": false,
+    "awayTeamFirst": true,
+    "denySameGame": "NO",
+    "teaserAllowed": true,
+    "competitionId": "23110",
+    "notes": "",
+    "numMarkets": 7,
+    "lastModified": 1796436636700,
+    "competitors": [
+     {
+      "id": "34442628-11699871",
+      "name": "Oklahoma State",
+      "home": true,
+      "shortName": "Oklahoma St."
+     },
+     {
+      "id": "34442628-16668866",
+      "name": "Saint Mary's CA",
+      "home": false,
+      "shortName": "Saint Mary's"
+     }
+    ],
+    "displayGroups": [
+     {
+      "id": "100-97",
+      "description": "Game Lines",
+      "defaultType": true,
+      "alternateType": false,
+      "markets": [
+       {
+        "id": "549920860",
+        "descriptionKey": "Head To Head",
+        "description": "Moneyline",
+        "key": "2W-12",
+        "marketTypeId": "3059",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2496828018",
+          "description": "Saint Mary's CA",
+          "status": "O",
+          "type": "A",
+          "competitorId": "34442628-16668866",
+          "price": {
+           "id": "42107367815",
+           "american": "+225",
+           "decimal": "3.250",
+           "fractional": "9/4"
+          }
+         },
+         {
+          "id": "2496828019",
+          "description": "Oklahoma State",
+          "status": "O",
+          "type": "H",
+          "competitorId": "34442628-11699871",
+          "price": {
+           "id": "42107367814",
+           "american": "-275",
+           "decimal": "1.363636",
+           "fractional": "4/11"
+          }
+         }
+        ]
+       },
+       {
+        "id": "549920855",
+        "descriptionKey": "Main Dynamic Asian Handicap",
+        "description": "Point Spread",
+        "key": "2W-HCAP",
+        "marketTypeId": "120726",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2496828030",
+          "description": "Saint Mary's CA",
+          "status": "O",
+          "type": "A",
+          "competitorId": "34442628-16668866",
+          "price": {
+           "id": "42107367811",
+           "handicap": "6.5",
+           "american": "-110",
+           "decimal": "1.909091",
+           "fractional": "10/11"
+          }
+         },
+         {
+          "id": "2496828031",
+          "description": "Oklahoma State",
+          "status": "O",
+          "type": "H",
+          "competitorId": "34442628-11699871",
+          "price": {
+           "id": "42107367810",
+           "handicap": "-6.5",
+           "american": "-110",
+           "decimal": "1.909091",
+           "fractional": "10/11"
+          }
+         }
+        ]
+       },
+       {
+        "id": "549920854",
+        "descriptionKey": "Main Dynamic Over/Under",
+        "description": "Total",
+        "key": "2W-OU",
+        "marketTypeId": "120725",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2496828024",
+          "description": "Over",
+          "status": "O",
+          "type": "O",
+          "price": {
+           "id": "42107367807",
+           "handicap": "160.0",
+           "american": "-110",
+           "decimal": "1.909091",
+           "fractional": "10/11"
+          }
+         },
+         {
+          "id": "2496828025",
+          "description": "Under",
+          "status": "O",
+          "type": "U",
+          "price": {
+           "id": "42107367806",
+           "handicap": "160.0",
+           "american": "-110",
+           "decimal": "1.909091",
+           "fractional": "10/11"
+          }
+         }
+        ]
+       }
+      ],
+      "order": 1
+     }
+    ],
+    "availableSGP": true,
+    "hasStreaming": false
+   },
+   {
+    "id": "34436018",
+    "description": "Texas A&M Corpus Christi @ Nicholls State",
+    "type": "GAMEEVENT",
+    "link": "/basketball/college-basketball/texas-a-m-corpus-christi-nicholls-state-202612051600",
+    "status": "U",
+    "sport": "BASK",
+    "startTime": 1796504400000,
+    "live": false,
+    "awayTeamFirst": true,
+    "denySameGame": "NO",
+    "teaserAllowed": true,
+    "competitionId": "23110",
+    "notes": "",
+    "numMarkets": 65,
+    "lastModified": 1796452545120,
+    "competitors": [
+     {
+      "id": "34436018-11700105",
+      "name": "Nicholls State",
+      "home": true,
+      "shortName": "Nicholls St"
+     },
+     {
+      "id": "34436018-11700110",
+      "name": "Texas A&M Corpus Christi",
+      "home": false,
+      "shortName": "Texas A&M Corpus"
+     }
+    ],
+    "displayGroups": [
+     {
+      "id": "100-97",
+      "description": "Game Lines",
+      "defaultType": true,
+      "alternateType": false,
+      "markets": [
+       {
+        "id": "549876677",
+        "descriptionKey": "Head To Head",
+        "description": "Moneyline",
+        "key": "2W-12",
+        "marketTypeId": "3059",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2496649779",
+          "description": "Texas A&M Corpus Christi",
+          "status": "O",
+          "type": "A",
+          "competitorId": "34436018-11700110",
+          "price": {
+           "id": "42109317874",
+           "american": "-115",
+           "decimal": "1.870",
+           "fractional": "20/23"
+          }
+         },
+         {
+          "id": "2496649780",
+          "description": "Nicholls State",
+          "status": "O",
+          "type": "H",
+          "competitorId": "34436018-11700105",
+          "price": {
+           "id": "42109317873",
+           "american": "-105",
+           "decimal": "1.952381",
+           "fractional": "20/21"
+          }
+         }
+        ]
+       },
+       {
+        "id": "549876676",
+        "descriptionKey": "Main Dynamic Asian Handicap",
+        "description": "Point Spread",
+        "key": "2W-HCAP",
+        "marketTypeId": "120726",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2496649791",
+          "description": "Texas A&M Corpus Christi",
+          "status": "O",
+          "type": "A",
+          "competitorId": "34436018-11700110",
+          "price": {
+           "id": "42107464178",
+           "handicap": "-1.5",
+           "american": "EVEN",
+           "decimal": "2.00",
+           "fractional": "1/1"
+          }
+         },
+         {
+          "id": "2496649792",
+          "description": "Nicholls State",
+          "status": "O",
+          "type": "H",
+          "competitorId": "34436018-11700105",
+          "price": {
+           "id": "42107464177",
+           "handicap": "1.5",
+           "american": "-120",
+           "decimal": "1.833333",
+           "fractional": "5/6"
+          }
+         }
+        ]
+       },
+       {
+        "id": "549876679",
+        "descriptionKey": "Main Dynamic Over/Under",
+        "description": "Total",
+        "key": "2W-OU",
+        "marketTypeId": "120725",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2496649785",
+          "description": "Over",
+          "status": "O",
+          "type": "O",
+          "price": {
+           "id": "42106578719",
+           "handicap": "138.5",
+           "american": "-110",
+           "decimal": "1.909091",
+           "fractional": "10/11"
+          }
+         },
+         {
+          "id": "2496649786",
+          "description": "Under",
+          "status": "O",
+          "type": "U",
+          "price": {
+           "id": "42106578720",
+           "handicap": "138.5",
+           "american": "-110",
+           "decimal": "1.909091",
+           "fractional": "10/11"
+          }
+         }
+        ]
+       }
+      ],
+      "order": 1
+     }
+    ],
+    "availableSGP": true,
+    "hasStreaming": false
+   },
+   {
+    "id": "34436245",
+    "description": "CS Northridge @ CS Bakersfield",
+    "type": "GAMEEVENT",
+    "link": "/basketball/college-basketball/cs-northridge-cs-bakersfield-202612051700",
+    "status": "U",
+    "sport": "BASK",
+    "startTime": 1796508000000,
+    "live": false,
+    "awayTeamFirst": true,
+    "denySameGame": "NO",
+    "teaserAllowed": true,
+    "competitionId": "23110",
+    "notes": "",
+    "numMarkets": 8,
+    "lastModified": 1796439229494,
+    "competitors": [
+     {
+      "id": "34436245-11700152",
+      "name": "CS Bakersfield",
+      "home": true,
+      "shortName": "CS Bakersfield"
+     },
+     {
+      "id": "34436245-11699924",
+      "name": "CS Northridge",
+      "home": false,
+      "shortName": "CS Northridge"
+     }
+    ],
+    "displayGroups": [
+     {
+      "id": "100-97",
+      "description": "Game Lines",
+      "defaultType": true,
+      "alternateType": false,
+      "markets": [
+       {
+        "id": "549880164",
+        "descriptionKey": "Head To Head",
+        "description": "Moneyline",
+        "key": "2W-12",
+        "marketTypeId": "3059",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2496661995",
+          "description": "CS Northridge",
+          "status": "O",
+          "type": "A",
+          "competitorId": "34436245-11699924",
+          "price": {
+           "id": "42107890348",
+           "american": "-105",
+           "decimal": "1.952381",
+           "fractional": "20/21"
+          }
+         },
+         {
+          "id": "2496661603",
+          "description": "CS Bakersfield",
+          "status": "O",
+          "type": "H",
+          "competitorId": "34436245-11700152",
+          "price": {
+           "id": "42107890347",
+           "american": "-115",
+           "decimal": "1.870",
+           "fractional": "20/23"
+          }
+         }
+        ]
+       },
+       {
+        "id": "549880163",
+        "descriptionKey": "Main Dynamic Asian Handicap",
+        "description": "Point Spread",
+        "key": "2W-HCAP",
+        "marketTypeId": "120726",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2496661999",
+          "description": "CS Northridge",
+          "status": "O",
+          "type": "A",
+          "competitorId": "34436245-11699924",
+          "price": {
+           "id": "42107909879",
+           "handicap": "1.0",
+           "american": "-110",
+           "decimal": "1.909091",
+           "fractional": "10/11"
+          }
+         },
+         {
+          "id": "2496661608",
+          "description": "CS Bakersfield",
+          "status": "O",
+          "type": "H",
+          "competitorId": "34436245-11700152",
+          "price": {
+           "id": "42107909878",
+           "handicap": "-1.0",
+           "american": "-110",
+           "decimal": "1.909091",
+           "fractional": "10/11"
+          }
+         }
+        ]
+       },
+       {
+        "id": "549879996",
+        "descriptionKey": "Main Dynamic Over/Under",
+        "description": "Total",
+        "key": "2W-OU",
+        "marketTypeId": "120725",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2496661998",
+          "description": "Over",
+          "status": "O",
+          "type": "O",
+          "price": {
+           "id": "42107909873",
+           "handicap": "162.5",
+           "american": "-110",
+           "decimal": "1.909091",
+           "fractional": "10/11"
+          }
+         },
+         {
+          "id": "2496661606",
+          "description": "Under",
+          "status": "O",
+          "type": "U",
+          "price": {
+           "id": "42107909872",
+           "handicap": "162.5",
+           "american": "-110",
+           "decimal": "1.909091",
+           "fractional": "10/11"
+          }
+         }
+        ]
+       }
+      ],
+      "order": 1
+     }
+    ],
+    "availableSGP": true,
+    "hasStreaming": false
+   },
+   {
+    "id": "34496606",
+    "description": "Villanova @ Saint Joseph's",
+    "type": "GAMEEVENT",
+    "link": "/basketball/college-basketball/villanova-saint-joseph-s-202612051930",
+    "status": "U",
+    "sport": "BASK",
+    "startTime": 1796517000000,
+    "live": false,
+    "awayTeamFirst": true,
+    "denySameGame": "NO",
+    "teaserAllowed": true,
+    "competitionId": "23110",
+    "notes": "",
+    "numMarkets": 65,
+    "lastModified": 1796447103755,
+    "competitors": [
+     {
+      "id": "34496606-16290097",
+      "name": "Saint Joseph's",
+      "home": true,
+      "shortName": "Saint Joseph's"
+     },
+     {
+      "id": "34496606-11699884",
+      "name": "Villanova",
+      "home": false,
+      "shortName": "Villanova"
+     }
+    ],
+    "displayGroups": [
+     {
+      "id": "100-97",
+      "description": "Game Lines",
+      "defaultType": true,
+      "alternateType": false,
+      "markets": [
+       {
+        "id": "550259223",
+        "descriptionKey": "Head To Head",
+        "description": "Moneyline",
+        "key": "2W-12",
+        "marketTypeId": "3059",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2498158699",
+          "description": "Villanova",
+          "status": "O",
+          "type": "A",
+          "competitorId": "34496606-11699884",
+          "price": {
+           "id": "42110386144",
+           "american": "-585",
+           "decimal": "1.170940",
+           "fractional": "20/117"
+          }
+         },
+         {
+          "id": "2498160328",
+          "description": "Saint Joseph's",
+          "status": "O",
+          "type": "H",
+          "competitorId": "34496606-16290097",
+          "price": {
+           "id": "42110386143",
+           "american": "+410",
+           "decimal": "5.10",
+           "fractional": "41/10"
+          }
+         }
+        ]
+       },
+       {
+        "id": "550260381",
+        "descriptionKey": "Main Dynamic Asian Handicap",
+        "description": "Point Spread",
+        "key": "2W-HCAP",
+        "marketTypeId": "120726",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2498158705",
+          "description": "Villanova",
+          "status": "O",
+          "type": "A",
+          "competitorId": "34496606-11699884",
+          "price": {
+           "id": "42110386145",
+           "handicap": "-10.5",
+           "american": "-105",
+           "decimal": "1.952381",
+           "fractional": "20/21"
+          }
+         },
+         {
+          "id": "2498160334",
+          "description": "Saint Joseph's",
+          "status": "O",
+          "type": "H",
+          "competitorId": "34496606-16290097",
+          "price": {
+           "id": "42110386146",
+           "handicap": "10.5",
+           "american": "-115",
+           "decimal": "1.870",
+           "fractional": "20/23"
+          }
+         }
+        ]
+       },
+       {
+        "id": "550259220",
+        "descriptionKey": "Main Dynamic Over/Under",
+        "description": "Total",
+        "key": "2W-OU",
+        "marketTypeId": "120725",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2498158702",
+          "description": "Over",
+          "status": "O",
+          "type": "O",
+          "price": {
+           "id": "42110393128",
+           "handicap": "145.5",
+           "american": "-105",
+           "decimal": "1.952381",
+           "fractional": "20/21"
+          }
+         },
+         {
+          "id": "2498160331",
+          "description": "Under",
+          "status": "O",
+          "type": "U",
+          "price": {
+           "id": "42110393127",
+           "handicap": "145.5",
+           "american": "-115",
+           "decimal": "1.870",
+           "fractional": "20/23"
+          }
+         }
+        ]
+       }
+      ],
+      "order": 1
+     }
+    ],
+    "availableSGP": true,
+    "hasStreaming": false
+   },
+   {
+    "id": "34482420",
+    "description": "Seattle @ San Jose State",
+    "type": "GAMEEVENT",
+    "link": "/basketball/college-basketball/seattle-san-jose-state-202612052100",
+    "status": "U",
+    "sport": "BASK",
+    "startTime": 1796522400000,
+    "live": false,
+    "awayTeamFirst": true,
+    "denySameGame": "NO",
+    "teaserAllowed": true,
+    "competitionId": "23110",
+    "notes": "",
+    "numMarkets": 67,
+    "lastModified": 1796439301158,
+    "competitors": [
+     {
+      "id": "34482420-11700026",
+      "name": "San Jose State",
+      "home": true,
+      "shortName": "San Jose St"
+     },
+     {
+      "id": "34482420-11700156",
+      "name": "Seattle",
+      "home": false,
+      "shortName": "Seattle"
+     }
+    ],
+    "displayGroups": [
+     {
+      "id": "100-97",
+      "description": "Game Lines",
+      "defaultType": true,
+      "alternateType": false,
+      "markets": [
+       {
+        "id": "550192100",
+        "descriptionKey": "Head To Head",
+        "description": "Moneyline",
+        "key": "2W-12",
+        "marketTypeId": "3059",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2497872152",
+          "description": "Seattle",
+          "status": "O",
+          "type": "A",
+          "competitorId": "34482420-11700156",
+          "price": {
+           "id": "42108085261",
+           "american": "-145",
+           "decimal": "1.690",
+           "fractional": "20/29"
+          }
+         },
+         {
+          "id": "2497872153",
+          "description": "San Jose State",
+          "status": "O",
+          "type": "H",
+          "competitorId": "34482420-11700026",
+          "price": {
+           "id": "42108085260",
+           "american": "+125",
+           "decimal": "2.250",
+           "fractional": "5/4"
+          }
+         }
+        ]
+       },
+       {
+        "id": "550192098",
+        "descriptionKey": "Main Dynamic Asian Handicap",
+        "description": "Point Spread",
+        "key": "2W-HCAP",
+        "marketTypeId": "120726",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2497872156",
+          "description": "Seattle",
+          "status": "O",
+          "type": "A",
+          "competitorId": "34482420-11700156",
+          "price": {
+           "id": "42102101784",
+           "handicap": "-2.5",
+           "american": "-110",
+           "decimal": "1.909091",
+           "fractional": "10/11"
+          }
+         },
+         {
+          "id": "2497872157",
+          "description": "San Jose State",
+          "status": "O",
+          "type": "H",
+          "competitorId": "34482420-11700026",
+          "price": {
+           "id": "42102101783",
+           "handicap": "2.5",
+           "american": "-110",
+           "decimal": "1.909091",
+           "fractional": "10/11"
+          }
+         }
+        ]
+       },
+       {
+        "id": "550192101",
+        "descriptionKey": "Main Dynamic Over/Under",
+        "description": "Total",
+        "key": "2W-OU",
+        "marketTypeId": "120725",
+        "status": "O",
+        "singleOnly": false,
+        "notes": "",
+        "period": {
+         "id": "209",
+         "description": "Game",
+         "abbreviation": "G",
+         "live": false,
+         "main": true
+        },
+        "availableSGP": true,
+        "outcomes": [
+         {
+          "id": "2497871605",
+          "description": "Over",
+          "status": "O",
+          "type": "O",
+          "price": {
+           "id": "42108215207",
+           "handicap": "146.0",
+           "american": "-115",
+           "decimal": "1.870",
+           "fractional": "20/23"
+          }
+         },
+         {
+          "id": "2497871606",
+          "description": "Under",
+          "status": "O",
+          "type": "U",
+          "price": {
+           "id": "42108215206",
+           "handicap": "146.0",
+           "american": "-105",
+           "decimal": "1.952381",
+           "fractional": "20/21"
+          }
+         }
+        ]
+       }
+      ],
+      "order": 1
+     }
+    ],
+    "availableSGP": true,
+    "hasStreaming": false
+   }
+  ]
+ }
+]

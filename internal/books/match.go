@@ -2,10 +2,9 @@ package books
 
 import (
 	"math"
-	"regexp"
-	"strings"
 	"time"
 
+	"github.com/austinbyron/betanalysis/internal/teams"
 	"github.com/austinbyron/betanalysis/pkg/types"
 	"github.com/rs/zerolog/log"
 )
@@ -27,6 +26,13 @@ const placeholderWindow = 24 * time.Hour
 func Match(lines []Line, games []types.Game, source string, now time.Time) (odds []types.GameOdds, unmatched int) {
 	for _, l := range lines {
 		g, ok := bestGame(l, games)
+		if !ok {
+			// Neutral-site games (college tournaments, "home" by
+			// convention only) can list the teams the other way round.
+			if g, ok = bestGame(l.swapped(), games); ok {
+				l = l.swapped()
+			}
+		}
 		if !ok {
 			unmatched++
 			log.Debug().Str("book", l.Bookmaker).Str("away", l.Away).Str("home", l.Home).
@@ -73,7 +79,7 @@ func bestGame(l Line, games []types.Game) (types.Game, bool) {
 		if gap > placeholderWindow.Seconds() {
 			continue
 		}
-		if teamsCompatible(l.Home, g.HomeTeam) && teamsCompatible(l.Away, g.AwayTeam) {
+		if teams.Compatible(l.Home, g.HomeTeam) && teams.Compatible(l.Away, g.AwayTeam) {
 			only = g
 			n++
 		}
@@ -89,10 +95,10 @@ func closestWithin(l Line, games []types.Game, window time.Duration) (types.Game
 		if gap > window.Seconds() || gap > bestGap {
 			continue
 		}
-		if !teamsCompatible(l.Home, g.HomeTeam) || !teamsCompatible(l.Away, g.AwayTeam) {
+		if !teams.Compatible(l.Home, g.HomeTeam) || !teams.Compatible(l.Away, g.AwayTeam) {
 			continue
 		}
-		left := leftover(l.Home, g.HomeTeam) + leftover(l.Away, g.AwayTeam)
+		left := teams.Leftover(l.Home, g.HomeTeam) + teams.Leftover(l.Away, g.AwayTeam)
 		if gap < bestGap || left < bestLeft {
 			best, bestGap, bestLeft = g, gap, left
 		}
@@ -100,112 +106,12 @@ func closestWithin(l Line, games []types.Game, window time.Duration) (types.Game
 	return best, bestGap < math.MaxFloat64
 }
 
-func leftover(a, b string) int {
-	d := len(teamTokens(a)) - len(teamTokens(b))
-	if d < 0 {
-		d = -d
-	}
-	return d
-}
-
-var (
-	parenRe = regexp.MustCompile(`\(([^)]*)\)`)
-	punctRe = regexp.MustCompile(`[^a-z0-9 ]`)
-	rankRe  = regexp.MustCompile(`\(#\d+\)`)
-)
-
-// aliases rewrite a book's school spelling to the aggregator's, matched
-// as a whole-token prefix of the normalized name.
-var aliases = map[string]string{
-	"central florida":        "ucf",
-	"connecticut":            "uconn",
-	"ul lafayette":           "louisiana",
-	"louisiana lafayette":    "louisiana",
-	"ulm":                    "ul monroe",
-	"louisiana monroe":       "ul monroe",
-	"southern miss":          "southern mississippi",
-	"fiu":                    "florida international",
-	"middle tennessee state": "middle tennessee",
-	"sam houston":            "sam houston state",
-	"app state":              "appalachian state",
-	"pitt":                   "pittsburgh",
-	"usf":                    "south florida",
-	"miami fl":               "miami",
-	"miami florida":          "miami",
-	"miami ohio":             "miami oh",
-}
-
-// schoolQualifiers are second tokens that make a lone first token a
-// different school: "Florida" is not "Florida State", "Miami" is not
-// "Miami (OH)", "Texas" is not "Texas Tech" or "Texas A&M".
-var schoolQualifiers = map[string]bool{"state": true, "st": true, "tech": true, "am": true, "oh": true, "southern": true}
-
-func teamTokens(name string) []string {
-	s := strings.ToLower(rankRe.ReplaceAllString(name, " "))
-	s = parenRe.ReplaceAllString(s, " $1 ") // keep "(OH)" as a token
-	s = punctRe.ReplaceAllString(s, "")
-	s = strings.Join(strings.Fields(s), " ")
-	for from, to := range aliases {
-		if s == from || strings.HasPrefix(s, from+" ") {
-			s = to + s[len(from):]
-			break
-		}
-	}
-	return strings.Fields(s)
-}
-
-// teamsCompatible decides whether two spellings name the same team:
-// either one is a prefix of the other ("Florida State" / "Florida State
-// Seminoles", "Alabama" / "Alabama Crimson Tide" — but a lone token can't
-// claim a qualified school, so "Florida" never matches Florida State), or
-// they share a nickname and the shorter city reads as an abbreviation of
-// the longer ("NE Patriots" / "New England Patriots", "STL Cardinals" /
-// "St. Louis Cardinals" — not "Georgia Bulldogs" / "Mississippi State
-// Bulldogs").
-func teamsCompatible(a, b string) bool {
-	ta, tb := teamTokens(a), teamTokens(b)
-	if len(ta) == 0 || len(tb) == 0 {
-		return false
-	}
-	short, long := ta, tb
-	if len(short) > len(long) {
-		short, long = long, short
-	}
-	if isPrefix(short, long) {
-		if len(short) == 1 && len(long) > 1 && schoolQualifiers[long[1]] {
-			return false
-		}
-		return true
-	}
-	if short[len(short)-1] != long[len(long)-1] {
-		return false
-	}
-	cityShort := strings.Join(short[:len(short)-1], "")
-	cityLong := strings.Join(long[:len(long)-1], "")
-	if cityShort == "" || cityLong == "" {
-		return true
-	}
-	return isSubsequence(cityShort, cityLong)
-}
-
-func isPrefix(short, long []string) bool {
-	if len(short) > len(long) {
-		return false
-	}
-	for i := range short {
-		if short[i] != long[i] {
-			return false
-		}
-	}
-	return true
-}
-
-func isSubsequence(sub, s string) bool {
-	i := 0
-	for j := 0; j < len(s) && i < len(sub); j++ {
-		if s[j] == sub[i] {
-			i++
-		}
-	}
-	return i == len(sub)
+// swapped returns the line with home and away exchanged, prices included
+func (l Line) swapped() Line {
+	s := l
+	s.Home, s.Away = l.Away, l.Home
+	s.HomeML, s.AwayML = l.AwayML, l.HomeML
+	s.HomeSpread, s.AwaySpread = l.AwaySpread, l.HomeSpread
+	s.HomeSpreadOdds, s.AwaySpreadOdds = l.AwaySpreadOdds, l.HomeSpreadOdds
+	return s
 }

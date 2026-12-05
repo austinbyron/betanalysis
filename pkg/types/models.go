@@ -179,6 +179,14 @@ type Bet struct {
 	SettledAt     *time.Time `json:"settled_at,omitempty" db:"settled_at"`
 	CreatedAt     time.Time  `json:"created_at" db:"created_at"`
 	UpdatedAt     time.Time  `json:"updated_at" db:"updated_at"`
+	// Closing line value, filled once the game commences (see internal/clv).
+	// All nil until evaluated, and individually nil when the closing
+	// snapshots lacked the data.
+	ClosingOdds     *float64   `json:"closing_odds,omitempty" db:"closing_odds"`
+	ClosingFairProb *float64   `json:"closing_fair_prob,omitempty" db:"closing_fair_prob"`
+	CLV             *float64   `json:"clv,omitempty" db:"clv"`
+	PriceCLV        *float64   `json:"price_clv,omitempty" db:"price_clv"`
+	CLVAt           *time.Time `json:"clv_at,omitempty" db:"clv_at"`
 }
 
 // Profit returns the profit/loss from this bet
@@ -295,9 +303,33 @@ type ConsensusPick struct {
 	Backfilled         bool       `json:"backfilled" db:"backfilled"`
 	CreatedAt          time.Time  `json:"created_at" db:"created_at"`
 	SettledAt          *time.Time `json:"settled_at,omitempty" db:"settled_at"`
+	// Closing line value of best_odds (see internal/clv); nil until evaluated
+	ClosingFairProb *float64   `json:"closing_fair_prob,omitempty" db:"closing_fair_prob"`
+	CLV             *float64   `json:"clv,omitempty" db:"clv"`
+	CLVAt           *time.Time `json:"clv_at,omitempty" db:"clv_at"`
 }
 
 // IsStrong reports whether the pick was strong at capture or upgraded later
 func (c *ConsensusPick) IsStrong() bool {
 	return c.Strong || c.UpgradedToStrongAt != nil
+}
+
+// CLVTarget is one priced pick (a bet or a consensus pick) whose game has
+// commenced and whose closing line value has not been evaluated yet.
+type CLVTarget struct {
+	ID           string    `db:"id"` // bets.id, or consensus_picks.id as text
+	GameID       string    `db:"game_id"`
+	Selection    string    `db:"selection"`
+	Odds         float64   `db:"odds"`
+	Bookmaker    string    `db:"bookmaker"`
+	CommenceTime time.Time `db:"commence_time"`
+}
+
+// CLVResult is a pick's closing line value. Any field may be nil when the
+// closing snapshots lacked the data.
+type CLVResult struct {
+	ClosingOdds     *float64 // same book's closing price for the selection
+	ClosingFairProb *float64 // median de-vigged closing probability
+	CLV             *float64 // odds * ClosingFairProb - 1
+	PriceCLV        *float64 // odds / ClosingOdds - 1
 }

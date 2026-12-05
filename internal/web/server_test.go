@@ -610,13 +610,15 @@ func TestEquityChartSkipsContenderWithoutBetsKeepingSlots(t *testing.T) {
 	}
 }
 
-func TestDashboardDefinesThirteenPaletteSlots(t *testing.T) {
+func TestDashboardDefinesTwentySixPaletteSlots(t *testing.T) {
 	srv := newTestServer(t, &fakeStore{odds: map[string][]types.GameOdds{}})
 	_, body := render(t, srv, "/")
 
 	// Slots 6-7 back the winner-strategy MLB contenders, 8-13 the fall
-	// football contenders; values are the dataviz-validated dark-surface
-	// palette (adjacent pairs pass CVD + normal-vision separation).
+	// football contenders, 14-26 the market and basketball contenders (one
+	// slot per lineup entry); values are the dataviz-validated dark-surface
+	// palette (14-26 adjacent pairs pass CVD >= 8 and normal-vision >= 15
+	// against #1a1a19).
 	for _, want := range []string{
 		"--series-6:       #e66767",
 		"--series-7:       #00a3c4",
@@ -626,6 +628,19 @@ func TestDashboardDefinesThirteenPaletteSlots(t *testing.T) {
 		"--series-11:      #7fa000",
 		"--series-12:      #4f8fd6",
 		"--series-13:      #c46a00",
+		"--series-14:      #2a9df4",
+		"--series-15:      #e24d8b",
+		"--series-16:      #5aa02c",
+		"--series-17:      #a46cf0",
+		"--series-18:      #e0823d",
+		"--series-19:      #5b8ff0",
+		"--series-20:      #c04fa0",
+		"--series-21:      #3aa060",
+		"--series-22:      #8a6ff0",
+		"--series-23:      #d9763a",
+		"--series-24:      #1f9fbf",
+		"--series-25:      #a89a00",
+		"--series-26:      #e2556e",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("dashboard palette missing %q", want)

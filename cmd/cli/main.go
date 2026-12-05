@@ -11,6 +11,7 @@ import (
 	"github.com/austinbyron/betanalysis/internal/analysis"
 	"github.com/austinbyron/betanalysis/internal/api"
 	"github.com/austinbyron/betanalysis/internal/books"
+	"github.com/austinbyron/betanalysis/internal/clv"
 	"github.com/austinbyron/betanalysis/internal/config"
 	"github.com/austinbyron/betanalysis/internal/consensus"
 	"github.com/austinbyron/betanalysis/internal/contenders"
@@ -109,6 +110,33 @@ func main() {
 				Action: runBacktest,
 			},
 			{
+				Name: "fit-market-weight",
+				Usage: "Read-only: replay a contender over settled games and score the blended " +
+					"probability (log loss, Brier) for market_weight 0.50..1.00",
+				Flags: []cli.Flag{
+					&cli.StringFlag{
+						Name:     "contender",
+						Usage:    "Configured analysis.models entry by name",
+						Required: true,
+					},
+					&cli.StringFlag{
+						Name:  "sport",
+						Usage: "Sport key (default: the contender's only sport)",
+					},
+					&cli.IntFlag{
+						Name:  "days",
+						Usage: "How many days of history to replay",
+						Value: 365,
+					},
+					&cli.BoolFlag{
+						Name:  "priors",
+						Usage: "Layer seeded team priors on the replayed records, as live does",
+						Value: true,
+					},
+				},
+				Action: runFitMarketWeight,
+			},
+			{
 				Name:   "settle",
 				Usage:  "Settle completed bets",
 				Action: runSettle,
@@ -123,6 +151,19 @@ func main() {
 				Usage: "One-time: replay the Discord consensus ledger into the consensus " +
 					"record (odds reconstructed as of each ping), then settle finished picks",
 				Action: runBackfillConsensus,
+			},
+			{
+				Name: "clv-backfill",
+				Usage: "Fill closing line value for every commenced bet and consensus pick " +
+					"not yet evaluated, from the append-only odds history (the daemon does " +
+					"the same hourly for new games)",
+				Flags: []cli.Flag{
+					&cli.BoolFlag{
+						Name:  "recompute",
+						Usage: "Clear all stored CLV first and recompute everything (after a definition change)",
+					},
+				},
+				Action: runCLVBackfill,
 			},
 			{
 				Name: "seed-priors",
@@ -202,7 +243,15 @@ func runCollect(c *cli.Context) error {
 
 	sports := []string{c.String("sport")}
 	if c.Bool("all") {
-		sports = cfg.Sports()
+		// --all follows the daemon: sports with collect_crons "off" are
+		// out of season and not worth the credits.
+		sports = nil
+		for _, sport := range cfg.Sports() {
+			if config.CollectDisabled(cfg.Scheduler.CollectCrons[sport]) {
+				continue
+			}
+			sports = append(sports, sport)
+		}
 	}
 
 	for _, sport := range sports {
@@ -243,6 +292,9 @@ func runScores(c *cli.Context) error {
 
 	client := newClient(cfg, db)
 	teamService := analysis.NewTeamStatsService(db, client)
+	if cfg.Scores.UseESPN() {
+		teamService.UseESPN(espn.NewLinker(), cfg.Scores.FallbackOddsAPI)
+	}
 
 	sports := cfg.Sports()
 	if s := c.String("sport"); s != "" {
@@ -329,7 +381,7 @@ func runBacktest(c *cli.Context) error {
 
 	var result *analysis.BacktestResult
 	if name := c.String("contender"); name != "" {
-		build, err := contenderBacktestBuilder(cfg, name)
+		build, err := contenderBacktestBuilder(cfg, name, db)
 		if err != nil {
 			return err
 		}
@@ -358,46 +410,105 @@ func runBacktest(c *cli.Context) error {
 }
 
 // contenderBacktestBuilder replays one configured contender on the
-// backtest's records-only stats: same estimator type, strategy, market
-// weight and home_field adjuster as live. mlb_pitcher needs live StatsAPI
-// lookups and is skipped with a note.
-func contenderBacktestBuilder(cfg *config.Config, name string) (analysis.SelectorBuilder, error) {
-	var model *config.ModelConfig
-	for _, m := range cfg.Contenders() {
-		if m.Name == name {
-			mc := m
-			model = &mc
-			break
-		}
+// backtest's records-only stats: same estimator type, warmup, strategy,
+// market weight and replayable adjusters (home_field, rest) as live.
+// mlb_pitcher and injuries need live lookups and are skipped with a note.
+func contenderBacktestBuilder(cfg *config.Config, name string, history analysis.OddsHistory) (analysis.SelectorBuilder, error) {
+	model, err := contenders.Find(cfg, name)
+	if err != nil {
+		return nil, err
 	}
-	if model == nil {
-		return nil, fmt.Errorf("no contender %q in analysis.models", name)
-	}
-	return func(stats analysis.StatsProvider) (*analysis.Selector, error) {
-		analysisCfg := cfg.Analysis
-		analysisCfg.ModelType = model.ModelType
-		estimator, err := analysis.NewEstimator(analysisCfg, stats, nil)
+	return func(stats analysis.StatsProvider, games analysis.GamesProvider) (*analysis.Selector, error) {
+		estimator, skipped, err := contenders.ReplayEstimator(cfg, model, stats, games)
 		if err != nil {
 			return nil, err
 		}
-		for _, adj := range model.Adjusters {
-			switch adj {
-			case "home_field":
-				estimator = analysis.WithAdjusters(estimator, analysis.NewHomeFieldAdjuster(contenders.HomeFieldShift(cfg)))
-			default:
-				fmt.Printf("note: adjuster %q skipped in backtest (records-only replay)\n", adj)
-			}
+		for _, adj := range skipped {
+			fmt.Printf("note: adjuster %q skipped in backtest (needs live lookups)\n", adj)
 		}
-		mw := cfg.Analysis.MarketWeight
-		if model.MarketWeight != nil {
-			mw = *model.MarketWeight
-		}
-		selector := analysis.NewSelector(estimator, model.Name, mw, cfg.Trading.MinOdds, cfg.Trading.MinExpectedValue)
-		if err := contenders.ApplyStrategy(selector, *model); err != nil {
+		selector := analysis.NewSelector(estimator, model.Name, contenders.MarketWeight(cfg, model), cfg.Trading.MinOdds, cfg.Trading.MinExpectedValue)
+		if err := contenders.ApplyStrategy(selector, model, contenders.WithOddsHistory(history)); err != nil {
 			return nil, err
 		}
 		return selector, nil
 	}, nil
+}
+
+// runFitMarketWeight scores a contender's blended probability over replayed
+// settled games for a grid of market weights. Strictly read-only: the
+// connection runs with default_transaction_read_only=on.
+func runFitMarketWeight(c *cli.Context) error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+	model, err := contenders.Find(cfg, c.String("contender"))
+	if err != nil {
+		return err
+	}
+	if analysis.IsMarketStrategy(model.Strategy) {
+		return fmt.Errorf("contender %q uses the %s strategy: it has no team model to blend, so there is no market_weight to fit", model.Name, model.Strategy)
+	}
+	sport := c.String("sport")
+	if sport == "" {
+		if len(model.Sports) != 1 {
+			return fmt.Errorf("contender %q covers %d sports — pass --sport", model.Name, len(model.Sports))
+		}
+		sport = model.Sports[0]
+	}
+
+	db, err := storage.NewPostgresReadOnly(cfg.Database)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+
+	var skipped []string
+	build := func(stats analysis.StatsProvider, games analysis.GamesProvider) (analysis.Estimator, error) {
+		if c.Bool("priors") {
+			stats = analysis.WithPriors(stats, analysis.CachedPriors(db))
+		}
+		est, sk, err := contenders.ReplayEstimator(cfg, model, stats, games)
+		skipped = sk
+		return est, err
+	}
+
+	end := time.Now().UTC()
+	start := end.AddDate(0, 0, -c.Int("days"))
+	res, err := analysis.FitMarketWeight(db, build, sport, start, end, analysis.MarketWeightGrid())
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Contender:       %s (%s, %s)\n", model.Name, model.ModelType, sport)
+	fmt.Printf("Current weight:  %.2f\n", contenders.MarketWeight(cfg, model))
+	if len(skipped) > 0 {
+		fmt.Printf("Skipped adjusters (live-only): %v\n", skipped)
+	}
+	fmt.Printf("Games scored:    %d (%d skipped: tie or no pre-kickoff odds)\n", res.Games, res.Skipped)
+	fmt.Printf("Mean confidence: %.2f\n\n", res.MeanConfidence)
+	fmt.Printf("%-13s %-9s %-8s\n", "market_weight", "log_loss", "brier")
+	for _, s := range res.Scores {
+		mark := ""
+		if s.MarketWeight == res.Best.MarketWeight {
+			mark = "  <- best"
+		}
+		fmt.Printf("%-13.2f %-9.5f %-8.5f%s\n", s.MarketWeight, s.LogLoss, s.Brier, mark)
+	}
+	fmt.Printf("\nBest market_weight: %.2f (log loss %+.5f vs market-only, SE %.5f)\n",
+		res.Best.MarketWeight, res.DeltaVsMarket, res.DeltaSE)
+	current := contenders.MarketWeight(cfg, model)
+	if d, se := res.Compare(res.Best.MarketWeight, current); current != res.Best.MarketWeight {
+		fmt.Printf("Best vs current %.2f: log loss %+.5f (SE %.5f, z %.1f)\n", current, d, se, safeZ(d, se))
+	}
+	return nil
+}
+
+func safeZ(d, se float64) float64 {
+	if se == 0 {
+		return 0
+	}
+	return d / se
 }
 
 func runPollBooks(c *cli.Context) error {
@@ -446,6 +557,35 @@ func runSettle(c *cli.Context) error {
 	// postponements) — the scores path above can never settle those.
 	reconciler := trading.NewReconciler(db, espn.NewLinker())
 	return reconciler.ReconcileStaleBets()
+}
+
+// runCLVBackfill evaluates closing line value for all of history. Safe to
+// rerun: only picks never evaluated are touched unless --recompute.
+func runCLVBackfill(c *cli.Context) error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+
+	db, err := storage.NewPostgres(cfg.Database)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+
+	if c.Bool("recompute") {
+		if err := db.ResetCLV(); err != nil {
+			return err
+		}
+	}
+
+	st, err := clv.NewCapturer(db).Run()
+	if err != nil {
+		return err
+	}
+	fmt.Printf("CLV evaluated: %d bets (%d with a closing line), %d consensus picks (%d with a closing line)\n",
+		st.Bets, st.BetsWithCLV, st.Picks, st.PicksWithCLV)
+	return nil
 }
 
 // runBackfillConsensus seeds the consensus record from the notification

@@ -181,3 +181,65 @@ func TestComputeIncludesWinnerContenderPicks(t *testing.T) {
 		t.Fatalf("picks = %+v, want one 3/3 home pick", picks)
 	}
 }
+
+func TestComputeIgnoresPausedContenders(t *testing.T) {
+	// A paused contender neither votes nor counts toward the total: three
+	// active agreeing models are a 3/3 strong pick, not 3/4 or 4/4.
+	store := &fakeStore{
+		games: []types.Game{{ID: "g1", SportKey: "baseball_mlb", HomeTeam: "H", AwayTeam: "A",
+			Status: "scheduled", CommenceTime: time.Now().UTC().Add(5 * time.Hour)}},
+		odds: map[string][]types.GameOdds{
+			"g1": {{GameID: "g1", Bookmaker: "dk", MarketType: types.MarketMoneyline,
+				HomeOdds: f64(2.4), AwayOdds: f64(2.4), RetrievedAt: time.Now()}},
+		},
+		portfolios: map[string]*types.Portfolio{},
+	}
+	benched := testContender("d")
+	benched.Paused = true
+	lineup := []contenders.Contender{testContender("a"), testContender("b"), testContender("c"), benched}
+
+	picks := Compute(store, lineup, testConfig())
+	if len(picks) != 1 {
+		t.Fatalf("picks = %d, want 1", len(picks))
+	}
+	if p := picks[0]; p.Votes != 3 || p.Total != 3 || !p.Strong {
+		t.Errorf("pick = %+v, want 3/3 strong", p)
+	}
+}
+
+func TestComputeCountsMarketStrategyVotes(t *testing.T) {
+	// A sniper contender votes through the same deterministic path as the
+	// model contenders: four books agree, one hangs 2.14 on the home side.
+	now := time.Now().UTC()
+	line := func(book string, home, away float64) types.GameOdds {
+		return types.GameOdds{GameID: "g1", Bookmaker: book, MarketType: types.MarketMoneyline,
+			HomeOdds: f64(home), AwayOdds: f64(away), RetrievedAt: now}
+	}
+	store := &fakeStore{
+		games: []types.Game{{ID: "g1", SportKey: "baseball_mlb", HomeTeam: "H", AwayTeam: "A",
+			Status: "scheduled", CommenceTime: now.Add(5 * time.Hour)}},
+		odds: map[string][]types.GameOdds{"g1": {
+			line("a", 1.91, 1.91), line("b", 1.91, 1.91), line("c", 1.91, 1.91), line("d", 1.91, 1.91),
+			line("slow", 2.14, 1.78),
+		}},
+		portfolios: map[string]*types.Portfolio{},
+	}
+	sniper := contenders.Contender{Name: "sniper", Portfolio: "sniper",
+		Selector: analysis.NewSelector(analysis.NewMarketEstimator(), "sniper", 0.7, 1.5, 0.05).
+			WithSniperStrategy(analysis.DefaultMinBooks, analysis.DefaultSniperEdge, analysis.DefaultFreshWindow)}
+	lineup := []contenders.Contender{testContender("a"), testContender("b"), sniper}
+
+	picks := Compute(store, lineup, testConfig())
+	if len(picks) != 1 {
+		t.Fatalf("picks = %d, want 1", len(picks))
+	}
+	voted := false
+	for _, m := range picks[0].Picks {
+		if m.Model == "sniper" && m.Bookmaker == "slow" {
+			voted = true
+		}
+	}
+	if !voted {
+		t.Errorf("pick = %+v, want the sniper among the voters", picks[0])
+	}
+}

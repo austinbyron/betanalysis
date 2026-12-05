@@ -37,12 +37,20 @@ func NewScheduler(db *storage.PostgresDB, client *api.Client, cfg *config.Config
 		}
 	}
 
+	// One linker serves score ingestion and the stale-bet reconciler, so a
+	// day's scoreboard is fetched once for both.
+	linker := espn.NewLinker()
+	teamService := analysis.NewTeamStatsService(db, client)
+	if cfg.Scores.UseESPN() {
+		teamService.UseESPN(linker, cfg.Scores.FallbackOddsAPI)
+	}
+
 	return &Scheduler{
 		cron:        cron.New(cron.WithLocation(loc)),
 		storage:     db,
 		apiClient:   client,
-		teamService: analysis.NewTeamStatsService(db, client),
-		reconciler:  trading.NewReconciler(db, espn.NewLinker()),
+		teamService: teamService,
+		reconciler:  trading.NewReconciler(db, linker),
 		config:      cfg,
 	}
 }
@@ -91,6 +99,10 @@ func (s *Scheduler) Start() {
 		spec, ok := collectSpecs[sport]
 		if !ok {
 			log.Warn().Str("sport", sport).Msg("No collection schedule for sport; add scheduler.collect_crons entry")
+			continue
+		}
+		if config.CollectDisabled(spec) {
+			log.Info().Str("sport", sport).Msg("Odds collection off for sport (collect_crons: off)")
 			continue
 		}
 		sport := sport

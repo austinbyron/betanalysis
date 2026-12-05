@@ -163,7 +163,7 @@ func TestMatchLinksLinesToGamesByNicknameAndTime(t *testing.T) {
 			HomeML: f64(1.55), AwayML: f64(2.5), HomeSpread: f64(-3.5), AwaySpread: f64(3.5),
 			HomeSpreadOdds: f64(1.91), AwaySpreadOdds: f64(1.91), Total: f64(44), OverOdds: f64(1.87), UnderOdds: f64(1.95)},
 		{Home: "Florida State", Away: "SMU", Commence: kick.Add(30 * time.Minute), Bookmaker: "draftkings", HomeML: f64(1.4), AwayML: f64(3.0)},
-		{Home: "Dallas Cowboys", Away: "Philadelphia Eagles", Commence: kick, Bookmaker: "draftkings", HomeML: f64(2), AwayML: f64(1.9)},                     // not in slate
+		{Home: "Dallas Cowboys", Away: "Philadelphia Eagles", Commence: kick, Bookmaker: "draftkings", HomeML: f64(2), AwayML: f64(1.9)},                      // not in slate
 		{Home: "Seattle Seahawks", Away: "New England Patriots", Commence: kick.Add(30 * time.Hour), Bookmaker: "bovada", HomeML: f64(1.5), AwayML: f64(2.6)}, // too far even for the same-day fallback
 	}
 
@@ -250,64 +250,139 @@ func TestMatchPrefersClosestStartForDoubleheaders(t *testing.T) {
 	}
 }
 
-func TestTeamsCompatible(t *testing.T) {
-	cases := []struct {
-		a, b string
-		want bool
-	}{
-		{"NE Patriots", "New England Patriots", true},
-		{"LA Dodgers", "Los Angeles Dodgers", true},
-		{"LA Angels", "Los Angeles Dodgers", false},
-		{"SMU", "SMU Mustangs", true},
-		{"SMU (#19)", "SMU Mustangs", true},
-		{"Florida State", "Florida State Seminoles", true},
-		{"Florida", "Florida State Seminoles", false},
-		{"NY Mets", "New York Yankees", false},
-		{"Athletics", "Athletics", true},
-		{"St. Louis Cardinals", "STL Cardinals", true},
-		// Real week-2 college spellings from DraftKings / Bovada vs The Odds API
-		{"Alabama", "Alabama Crimson Tide", true},
-		{"Alabama (#13)", "Alabama Crimson Tide", true},
-		{"Duke", "Duke Blue Devils", true},
-		{"Rutgers", "Rutgers Scarlet Knights", true},
-		{"Illinois", "Illinois Fighting Illini", true},
-		{"Army", "Army Black Knights", true},
-		{"Texas", "Texas Tech Red Raiders", false},
-		{"Texas", "Texas A&M Aggies", false},
-		{"Texas", "Texas Longhorns", true},
-		{"Ohio", "Ohio State Buckeyes", false},
-		{"Ohio", "Ohio Bobcats", true},
-		{"Miami", "Miami (OH) RedHawks", false},
-		{"Miami", "Miami Hurricanes", true},
-		{"Miami (OH)", "Miami (OH) RedHawks", true},
-		{"Miami (OH)", "Miami Hurricanes", false},
-		{"Central Florida", "UCF Knights", true},
-		{"Connecticut", "UConn Huskies", true},
-		{"UL Lafayette", "Louisiana Ragin Cajuns", true},
-		{"Louisiana", "Louisiana Ragin Cajuns", true},
-		{"Louisiana", "Louisiana Tech Bulldogs", false},
-		{"ULM", "UL Monroe Warhawks", true},
-		{"Southern Miss", "Southern Mississippi Golden Eagles", true},
-		{"FIU", "Florida International Panthers", true},
-		{"Middle Tennessee State", "Middle Tennessee Blue Raiders", true},
-		{"Middle Tennessee", "Middle Tennessee Blue Raiders", true},
-		{"Sam Houston", "Sam Houston State Bearkats", true},
-		{"Sam Houston State", "Sam Houston State Bearkats", true},
-		{"Georgia Bulldogs", "Mississippi State Bulldogs", false},
-		{"Georgia", "Georgia Tech Yellow Jackets", false},
-		{"Georgia", "Georgia Southern Eagles", false},
-		{"Georgia", "Georgia Bulldogs", true},
-	}
-	for _, c := range cases {
-		if got := teamsCompatible(c.a, c.b); got != c.want {
-			t.Errorf("teamsCompatible(%q, %q) = %v, want %v", c.a, c.b, got, c.want)
-		}
-	}
-}
-
 func deref(p *float64) float64 {
 	if p == nil {
 		return 0
 	}
 	return *p
+}
+
+func TestDraftKingsBasketballLeagues(t *testing.T) {
+	// League ids verified live 2026-12-04: the feeds' own leagues block
+	// names 42648 "NBA" and 92483 "College Basketball (M)".
+	f := &fixtureFetcher{files: map[string]string{
+		"/leagues/42648": "testdata/draftkings_nba.json",
+		"/leagues/92483": "testdata/draftkings_ncaab_basketball.json",
+	}}
+	src := NewDraftKings(f)
+	nba, err := src.Fetch("basketball_nba")
+	if err != nil {
+		t.Fatalf("nba: %v", err)
+	}
+	if len(nba) != 7 {
+		t.Errorf("nba lines = %d, want 7", len(nba))
+	}
+	if nba[0].Home != "DET Pistons" || nba[0].Away != "BOS Celtics" || nba[0].HomeML == nil || nba[0].Total == nil {
+		t.Errorf("nba[0] = %+v", nba[0])
+	}
+	ncaab, err := src.Fetch("basketball_ncaab")
+	if err != nil {
+		t.Fatalf("ncaab: %v", err)
+	}
+	if len(ncaab) != 8 {
+		t.Errorf("ncaab lines = %d, want 8", len(ncaab))
+	}
+}
+
+// espnSpelling maps the fixtures' book spellings to ESPN displayNames —
+// the closest free proxy for The Odds API's names.
+var espnSpelling = map[string]string{
+	"St. Johns":                "St. John's Red Storm",
+	"Arizona":                  "Arizona Wildcats",
+	"Gardner-Webb":             "Gardner-Webb Runnin' Bulldogs",
+	"Queens NC":                "Queens University Royals",
+	"Nicholls State":           "Nicholls Colonels",
+	"A&M-Corpus Christi":       "Texas A&M-Corpus Christi Islanders",
+	"Texas A&M Corpus Christi": "Texas A&M-Corpus Christi Islanders",
+	"CSU Bakersfield":          "Cal State Bakersfield Roadrunners",
+	"CSUN":                     "Cal State Northridge Matadors",
+	"CS Bakersfield":           "Cal State Bakersfield Roadrunners",
+	"CS Northridge":            "Cal State Northridge Matadors",
+	"Oklahoma State":           "Oklahoma State Cowboys",
+	"Saint Marys":              "Saint Mary's Gaels",
+	"Saint Mary's CA":          "Saint Mary's Gaels",
+	"Buffalo":                  "Buffalo Bulls",
+	"Miami OH":                 "Miami (OH) RedHawks",
+	"NC Central":               "North Carolina Central Eagles",
+	"USC Upstate":              "South Carolina Upstate Spartans",
+	"New Mexico":               "New Mexico Lobos",
+	"New Mexico State":         "New Mexico State Aggies",
+	"San Jose State":           "San José State Spartans",
+	"Seattle":                  "Seattle U Redhawks",
+	"Saint Joseph's":           "Saint Joseph's Hawks",
+	"Villanova":                "Villanova Wildcats",
+}
+
+func espnGames(t *testing.T, lines []Line, swap map[string]bool) []types.Game {
+	t.Helper()
+	var games []types.Game
+	for i, l := range lines {
+		home, away := espnSpelling[l.Home], espnSpelling[l.Away]
+		if home == "" || away == "" {
+			t.Fatalf("no ESPN spelling for %q @ %q", l.Away, l.Home)
+		}
+		if swap[l.Home] {
+			home, away = away, home
+		}
+		games = append(games, types.Game{ID: string(rune('a' + i)), SportKey: "basketball_ncaab",
+			HomeTeam: home, AwayTeam: away, CommenceTime: l.Commence})
+	}
+	return games
+}
+
+func TestMatchCollegeBasketballBookSpellings(t *testing.T) {
+	f := &fixtureFetcher{files: map[string]string{
+		"/leagues/92483":     "testdata/draftkings_ncaab_basketball.json",
+		"college-basketball": "testdata/bovada_ncaab.json",
+	}}
+	for _, src := range []Source{NewDraftKings(f), NewBovada(f)} {
+		lines, err := src.Fetch("basketball_ncaab")
+		if err != nil {
+			t.Fatalf("%s: %v", src.Name(), err)
+		}
+		// Bovada lists Villanova at Saint Joseph's; ESPN has the reverse
+		games := espnGames(t, lines, map[string]bool{"Saint Joseph's": true})
+		odds, unmatched := Match(lines, games, src.Name(), time.Now())
+		if unmatched != 0 {
+			t.Errorf("%s: %d of %d lines unmatched", src.Name(), unmatched, len(lines))
+		}
+		for _, o := range odds {
+			if o.MarketType != types.MarketMoneyline {
+				continue
+			}
+			for i, l := range lines {
+				if games[i].ID == o.GameID && l.HomeML != nil && *o.HomeOdds != *l.HomeML && games[i].HomeTeam == espnSpelling[l.Home] {
+					t.Errorf("%s: %s home price %v, want %v", src.Name(), games[i].HomeTeam, *o.HomeOdds, *l.HomeML)
+				}
+			}
+		}
+	}
+}
+
+func TestMatchSwapsNeutralSiteLines(t *testing.T) {
+	kick := time.Date(2026, 12, 6, 0, 30, 0, 0, time.UTC)
+	games := []types.Game{{ID: "g", SportKey: "basketball_ncaab", HomeTeam: "Villanova Wildcats", AwayTeam: "Saint Joseph's Hawks", CommenceTime: kick}}
+	lines := []Line{{Home: "Saint Joseph's", Away: "Villanova", Commence: kick, Bookmaker: "bovada",
+		HomeML: f64(2.4), AwayML: f64(1.6), HomeSpread: f64(3.5), AwaySpread: f64(-3.5),
+		HomeSpreadOdds: f64(1.9), AwaySpreadOdds: f64(1.95), Total: f64(140), OverOdds: f64(1.9), UnderOdds: f64(1.9)}}
+	odds, unmatched := Match(lines, games, "bovada", kick)
+	if unmatched != 0 || len(odds) != 3 {
+		t.Fatalf("odds = %d unmatched = %d, want 3 rows", len(odds), unmatched)
+	}
+	for _, o := range odds {
+		switch o.MarketType {
+		case types.MarketMoneyline:
+			if *o.HomeOdds != 1.6 || *o.AwayOdds != 2.4 {
+				t.Errorf("moneyline not swapped: home %v away %v", *o.HomeOdds, *o.AwayOdds)
+			}
+		case types.MarketSpread:
+			if *o.HomeSpread != -3.5 || *o.HomeOdds != 1.95 || *o.AwaySpread != 3.5 {
+				t.Errorf("spread not swapped: %+v", o)
+			}
+		case types.MarketTotals:
+			if *o.OverUnder != 140 {
+				t.Errorf("total changed: %v", *o.OverUnder)
+			}
+		}
+	}
 }

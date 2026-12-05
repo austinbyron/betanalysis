@@ -154,7 +154,8 @@ func (s *Server) buildMatchups() []matchupRow {
 			var sum float64
 			minP, maxP := 1.0, 0.0
 			for i, c := range s.lineup {
-				if !c.CoversSport(sport) {
+				// Market strategies have no model probability to plot
+				if !c.CoversSport(sport) || c.Selector.MarketBased() {
 					continue
 				}
 				v := c.Selector.View(game)

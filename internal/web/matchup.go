@@ -178,6 +178,24 @@ func (s *Server) buildBoard(game types.Game, odds []types.GameOdds, market float
 		if !c.CoversSport(game.SportKey) {
 			continue
 		}
+		if c.Selector.MarketBased() {
+			// No team model: its "probability" is the market consensus,
+			// and its pick comes from the strategy's own rule.
+			row := boardRow{
+				Model: c.Name, Slot: i + 1,
+				RawHome: market, AdjHome: market, BlendHome: market,
+				Confidence: 1, Pick: "no edge",
+			}
+			if bet := c.Selector.RecommendMeanBet(game, odds); bet != nil {
+				row.Pick = game.HomeTeam
+				if bet.Selection == types.OutcomeAway {
+					row.Pick = game.AwayTeam
+				}
+				row.PickEV, row.PickOdds, row.PickBook = bet.ExpectedValue, bet.Odds, bet.Bookmaker
+			}
+			rows = append(rows, row)
+			continue
+		}
 		v := c.Selector.View(game)
 		minOdds, minEV := c.Selector.Thresholds()
 		modelWeight := (1 - c.Selector.MarketWeight()) * v.Confidence

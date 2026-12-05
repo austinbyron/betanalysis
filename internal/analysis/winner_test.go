@@ -165,3 +165,31 @@ func TestMaxOddsSkipsLongshots(t *testing.T) {
 		t.Errorf("odds at max_odds should be allowed, got %+v", bet)
 	}
 }
+
+func TestWinnerMinEdgeSkipsOverpricedFavorites(t *testing.T) {
+	// A 16-4 home side vs a 4-16 visitor. At 1.20/5.00 the market already
+	// prices home above the blend (implied 0.83): plain winner backs it,
+	// min_edge 0 passes. At 1.70/2.40 (implied 0.59) the blend clears the
+	// price and the gated selector bets.
+	stats := fakeStats{"Home": {16, 4}, "Away": {4, 16}}
+	game := types.Game{ID: "g1", HomeTeam: "Home", AwayTeam: "Away"}
+	short := []types.GameOdds{moneyline("book_a", 1.20, 5.00)}
+	long := []types.GameOdds{moneyline("book_a", 1.70, 2.40)}
+
+	plain := NewSelector(NewHistorical(stats), "", 0.7, 1.5, 0.05).WithWinnerStrategy(0.55, 0.02)
+	if bet := plain.RecommendBet(game, short); bet == nil {
+		t.Fatal("ungated winner should back the short favorite")
+	}
+
+	gated := NewSelector(NewHistorical(stats), "", 0.7, 1.5, 0.05).WithWinnerStrategy(0.55, 0.02).WithMinEdge(0)
+	if bet := gated.RecommendBet(game, short); bet != nil {
+		t.Fatalf("min_edge 0 should skip a negative-EV favorite, got %+v (EV %.3f)", bet, bet.ExpectedValue)
+	}
+	bet := gated.RecommendBet(game, long)
+	if bet == nil || bet.Selection != types.OutcomeHome {
+		t.Fatalf("min_edge 0 should back a favorite priced below the blend, got %+v", bet)
+	}
+	if bet.ExpectedValue < 0 {
+		t.Errorf("EV = %.3f, want >= 0", bet.ExpectedValue)
+	}
+}

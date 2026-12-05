@@ -67,6 +67,7 @@ func NewServer(store Store, lineup []contenders.Contender, cfg *config.Config, l
 		"pct":    func(v float64) string { return fmt.Sprintf("%.1f%%", v) },
 		"odds":   func(v float64) string { return fmt.Sprintf("%.2f", v) },
 		"prob":   func(v float64) string { return fmt.Sprintf("%.0f%%", v*100) },
+		"clv":    func(v float64) string { return fmt.Sprintf("%+.1f%%", v*100) },
 		"sport":  sportLabel,
 		"title": func(s string) string {
 			words := strings.Fields(strings.ReplaceAll(s, "_", " "))
@@ -243,7 +244,36 @@ type recordLine struct {
 	ProfitPositive bool
 	ROI            float64 // percent of settled stake
 	HasSettled     bool
+	CLV            clvSummary
 }
+
+// clvSummary aggregates closing line value over the picks that have one
+type clvSummary struct {
+	N     int     // picks with a CLV
+	Avg   float64 // mean CLV as a fraction (0.02 = +2%)
+	Beat  float64 // percent of those picks with CLV > 0 (beat the closing fair line)
+	sum   float64
+	beats int
+}
+
+func (c *clvSummary) add(v *float64) {
+	if v == nil {
+		return
+	}
+	c.N++
+	c.sum += *v
+	if *v > 0 {
+		c.beats++
+	}
+	c.Avg = c.sum / float64(c.N)
+	c.Beat = float64(c.beats) / float64(c.N) * 100
+}
+
+// Has reports whether any pick carried a CLV
+func (c clvSummary) Has() bool { return c.N > 0 }
+
+// Positive reports whether the average CLV is non-negative
+func (c clvSummary) Positive() bool { return c.Avg >= 0 }
 
 // consensusRecord is the dashboard's shortlist track record
 type consensusRecord struct {
@@ -267,6 +297,18 @@ type betRow struct {
 	Matchup string
 	Won     bool
 	Void    bool
+}
+
+// HasCLV reports whether the bet's closing line value is known. The
+// template can't dereference *float64 fields, so it goes through these.
+func (r betRow) HasCLV() bool { return r.Bet.CLV != nil }
+
+// CLV returns the bet's closing line value, 0 when unknown
+func (r betRow) CLV() float64 {
+	if r.Bet.CLV == nil {
+		return 0
+	}
+	return *r.Bet.CLV
 }
 
 type equityPoint struct {
@@ -314,6 +356,8 @@ type leaderRow struct {
 	Portfolio      *types.Portfolio
 	ProfitPositive bool
 	Sports         string // space-joined sport keys the contender covers; "" = all
+	Paused         bool
+	CLV            clvSummary // over all non-void bets with a closing line
 }
 
 // sportLabel is the short name for a sport key on chips and tags
@@ -398,11 +442,14 @@ func (s *Server) buildDashboard() dashboardData {
 			Portfolio:      portfolio,
 			ProfitPositive: portfolio.TotalProfitLoss >= 0,
 			Sports:         contenderSports(c),
+			Paused:         c.Paused,
 		})
 	}
 	sort.Slice(data.Leaderboard, func(i, j int) bool {
 		return data.Leaderboard[i].Portfolio.TotalProfitLoss > data.Leaderboard[j].Portfolio.TotalProfitLoss
 	})
+
+	s.attachCLV(data.Leaderboard)
 
 	portfolios := make(map[string]*types.Portfolio, len(data.Leaderboard))
 	for _, row := range data.Leaderboard {
@@ -433,6 +480,36 @@ func (s *Server) buildDashboard() dashboardData {
 	}
 
 	return data
+}
+
+// attachCLV fills each leaderboard row's closing-line-value summary from
+// its portfolio's bets — settled and pending alike, since a pending bet's
+// CLV is known from first pitch. Voids are left out: their game never ran
+// as listed.
+func (s *Server) attachCLV(rows []leaderRow) {
+	settled, err := s.store.GetSettledBets()
+	if err != nil {
+		log.Error().Err(err).Msg("dashboard: settled bets for clv failed")
+	}
+	pending, err := s.store.GetPendingBets()
+	if err != nil {
+		log.Error().Err(err).Msg("dashboard: pending bets for clv failed")
+	}
+
+	byPortfolio := make(map[string]*clvSummary, len(rows))
+	for i := range rows {
+		byPortfolio[rows[i].Portfolio.ID] = &rows[i].CLV
+	}
+	for _, list := range [][]types.Bet{settled, pending} {
+		for _, bet := range list {
+			if bet.Status == types.BetStatusVoid {
+				continue
+			}
+			if sum := byPortfolio[bet.PortfolioID]; sum != nil {
+				sum.add(bet.CLV)
+			}
+		}
+	}
 }
 
 // buildPreviews reads the persisted warmup previews: pending picks for the
@@ -561,11 +638,14 @@ func (s *Server) buildConsensusRecord() *consensusRecord {
 				l.Profit += *cp.Pnl
 			}
 			staked[key] += cp.Stake
+			l.CLV.add(cp.CLV)
 		}
 	}
 	for _, cp := range pending {
 		for _, key := range buckets(cp) {
-			line(key).Pending++
+			l := line(key)
+			l.Pending++
+			l.CLV.add(cp.CLV) // a pending pick's close is known from first pitch
 		}
 	}
 
@@ -648,7 +728,7 @@ func (s *Server) buildRecommendations(portfolios map[string]*types.Portfolio) ([
 			gameURL := s.gameURL(game)
 
 			for _, c := range s.lineup {
-				if !c.CoversSport(sport) {
+				if c.Paused || !c.CoversSport(sport) {
 					continue
 				}
 
@@ -661,8 +741,9 @@ func (s *Server) buildRecommendations(portfolios map[string]*types.Portfolio) ([
 				if p := portfolios[c.Name]; p != nil {
 					bankroll = p.Balance
 				}
-				stake := analysis.KellyStake(bet.Probability, bet.Odds, bankroll,
-					s.cfg.Trading.KellyFraction, s.cfg.Trading.MaxStakeFraction)
+				// The selector's own sizing rule: Kelly for edge strategies,
+				// flat for winner and steam (whose picks have ~no Kelly edge)
+				stake := c.Selector.Stake(bet, bankroll, s.cfg.Trading)
 				if stake < s.cfg.Trading.MinStake {
 					continue
 				}

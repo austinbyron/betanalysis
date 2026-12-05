@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand"
+	"time"
 
 	"github.com/austinbyron/betanalysis/internal/config"
 	"github.com/austinbyron/betanalysis/pkg/types"
@@ -141,6 +142,8 @@ func NewEstimator(cfg config.AnalysisConfig, stats StatsProvider, games GamesPro
 		h := NewHistorical(stats)
 		h.warmupGames = cfg.WarmupGames
 		return h, nil
+	case "market":
+		return NewMarketEstimator(), nil
 	case "elo":
 		if games == nil {
 			return nil, fmt.Errorf("model type elo requires a games provider")
@@ -334,6 +337,18 @@ type Selector struct {
 	strategy      string
 	minWinProb    float64
 	stakeFraction float64
+	// edgeGate makes the winner strategy also require EV >= minEdge, so it
+	// only backs favorites the blend rates at least as highly as the price.
+	edgeGate bool
+	minEdge  float64
+
+	// Market strategies (sniper, steam — see market.go) ignore the
+	// estimator and bet the odds board; minEdge is their EV floor against
+	// the cross-book consensus.
+	minBooks    int
+	minMove     float64
+	freshWindow time.Duration
+	history     OddsHistory
 }
 
 // Selection strategies
@@ -368,6 +383,15 @@ func (s *Selector) WithWinnerStrategy(minWinProb, stakeFraction float64) *Select
 	return s
 }
 
+// WithMinEdge makes the winner strategy skip favorites whose EV at the
+// offered price is below minEdge (0 = the blend must at least match the
+// price's implied probability). The EV strategy uses minEV instead.
+func (s *Selector) WithMinEdge(minEdge float64) *Selector {
+	s.edgeGate = true
+	s.minEdge = minEdge
+	return s
+}
+
 // WithMaxOdds makes the EV strategy skip prices above maxOdds; 0 disables
 // the cap. The winner strategy backs favorites and ignores it.
 func (s *Selector) WithMaxOdds(maxOdds float64) *Selector {
@@ -382,11 +406,12 @@ func (s *Selector) MaxOdds() float64 { return s.maxOdds }
 func (s *Selector) Strategy() string { return s.strategy }
 
 // Stake sizes a recommended bet for the strategy: fractional Kelly for the
-// EV strategy (zero when there is no edge), a flat bankroll fraction for
-// the winner strategy — a fairly priced favorite has no Kelly edge but is
-// exactly what that strategy exists to bet. Both honor max_stake_fraction.
+// EV and sniper strategies (zero when there is no edge), a flat bankroll
+// fraction for the winner and steam strategies — a fairly priced favorite
+// or a moving line has no Kelly edge but is exactly what those strategies
+// exist to bet. All honor max_stake_fraction.
 func (s *Selector) Stake(bet *types.Bet, bankroll float64, cfg config.TradingConfig) float64 {
-	if s.strategy != StrategyWinner {
+	if s.strategy != StrategyWinner && s.strategy != StrategySteam {
 		return KellyStake(bet.Probability, bet.Odds, bankroll, cfg.KellyFraction, cfg.MaxStakeFraction)
 	}
 	if bankroll <= 0 {
@@ -480,8 +505,13 @@ func (s *Selector) Thresholds() (minOdds, minEV float64) { return s.minOdds, s.m
 // bestBet returns the bet the strategy recommends across bookmakers for one
 // market blend weight, or nil when nothing clears its gates.
 func (s *Selector) bestBet(game types.Game, odds []types.GameOdds, modelHome, modelAway, modelWeight float64) *types.Bet {
-	if s.strategy == StrategyWinner {
+	switch s.strategy {
+	case StrategyWinner:
 		return s.winnerBet(game, odds, modelHome, modelAway, modelWeight)
+	case StrategySniper:
+		return s.sniperBet(game, odds)
+	case StrategySteam:
+		return s.steamBet(game, odds)
 	}
 	bestEV := s.minEV
 	var bestBet *types.Bet
@@ -547,6 +577,9 @@ func (s *Selector) winnerBet(game types.Game, odds []types.GameOdds, modelHome, 
 			selection, prob, price = types.OutcomeAway, pAway, *o.AwayOdds
 		}
 		if prob < s.minWinProb {
+			continue
+		}
+		if s.edgeGate && ExpectedValue(prob, price) < s.minEdge {
 			continue
 		}
 		// Best price for the favored side; on a tie keep the higher probability
